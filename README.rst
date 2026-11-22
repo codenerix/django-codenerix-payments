@@ -2,6 +2,10 @@
 django-codenerix-payments
 =========================
 
+.. image:: https://sonarcloud.io/api/project_badges/measure?project=codenerix_django-codenerix-payments&metric=alert_status
+    :target: https://sonarcloud.io/summary/new_code?id=codenerix_django-codenerix-payments
+    :alt: Quality Gate
+
 Codenerix Payments is a module that enables `CODENERIX <https://www.codenerix.com/>`_ to manage payments and let clients to pay online.
 
 .. image:: https://github.com/codenerix/django-codenerix/raw/master/codenerix/static/codenerix/img/codenerix.png
