@@ -634,8 +634,8 @@ class PaymentAction(View):
                 # ERROR: PaymentRequest not found
                 answer["error"] = "P001"
                 logger.error(
-                    "P001: PaymentRequest with locator "
-                    f"'{locator}' not found.",
+                    "P001: "
+                    f"PaymentRequest with locator '{locator}' not found.",
                 )
 
             # Return using JSON or normal redirect
@@ -767,25 +767,23 @@ class Verifysign(View):
             json.dumps(answer),
             content_type="application/json",
         )
-        """
 
-        # Get PaymentRequest if any
-        locator = kwargs.get('locator', None)
-        if locator:
-            pr = PaymentRequest.objects.filter(locator=locator).first()
-        else:
-            pr = None
+        # # Get PaymentRequest if any
+        # locator = kwargs.get('locator', None)
+        # if locator:
+        #     pr = PaymentRequest.objects.filter(locator=locator).first()
+        # else:
+        #     pr = None
 
-        # Check if it is already paid
-        paid = pr.paymentanswers.filter(ref__isnull=False).first()
+        # # Check if it is already paid
+        # paid = pr.paymentanswers.filter(ref__isnull=False).first()
 
-        # Build context
-        context = {}
-        context['request'] = pr
-        context['confirmation'] = paid
-        context['error'] = kwargs.get('error', None)
-        context['action'] = kwargs.get('action', None)
+        # # Build context
+        # context = {}
+        # context['request'] = pr
+        # context['confirmation'] = paid
+        # context['error'] = kwargs.get('error', None)
+        # context['action'] = kwargs.get('action', None)
 
-        # Render
-        return render(request, self.template_name, context)
-        """
+        # # Render
+        # return render(request, self.template_name, context)
