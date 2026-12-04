@@ -18,14 +18,14 @@
             </td>
             <td>
                 <b>
-                    {% if request.refund == "A" %}{% trans "All" %}
-                        <font color="green">{% trans "All" %}</font>
-                    {% elif request.refund == "P" %}
-                        <font color="orange">{% trans "Partial" %}</font>
-                    {% elif request.refund == "N" %}
-                        <font color="blue">{% trans "None" %}</font>
+                    {% if refund == "A" %}
+                        <span style="color: green">{% trans "All" %}</span>
+                    {% elif refund == "P" %}
+                        <span style="color: orange">{% trans "Partial" %}</span>
+                    {% elif refund == "N" %}
+                        <span style="color: blue">{% trans "None" %}</span>
                     {% else %}
-                        <font color="red">{% trans "ERROR" %}</font>
+                        <span style="color: red">{% trans "ERROR" %}</span>
                     {% endif %}
                 </b>
                 ( {{request.total_returned}} {% trans "refunded" %}/ {{request.total}} {% trans "total" %} )
@@ -42,9 +42,9 @@
             <td>
                 <b>
                 {% if paid %}
-                    <font color='green'>{% trans "PAID" %}</font>
+                    <span style="color: green">{% trans "PAID" %}</span>
                 {% else %}
-                    <font color='red'>{% trans "NOT PAID" %}</font>
+                    <span style="color: red">{% trans "NOT PAID" %}</span>
                 {% endif %}
                 </b>
             </td>
