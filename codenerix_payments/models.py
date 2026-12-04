@@ -2288,9 +2288,10 @@ class PaymentConfirmation(CodenerixModel):
                             error = (
                                 1,
                                 _(
-                                    f"Yeepay cancel error: code={code} "
-                                    f"message={message}",
-                                ),
+                                    "Yeepay cancel error: code=%(code)s "
+                                    "message=%(message)s",
+                                )
+                                % {"code": code, "message": message},
                             )
                             logger.error(
                                 f"PC01: Yeepay cancel error for payment "
@@ -2586,10 +2587,10 @@ class PaymentAnswer(CodenerixModel):
                     _(
                         "Wrong environment: this transaction is "
                         "for '{selfenviron}' environment and system "
-                        "is set to '{sysenviron}'".format(
-                            selfenviron=envself,
-                            sysenviron=envsys,
-                        ),
+                        "is set to '{sysenviron}'",
+                    ).format(
+                        selfenviron=envself,
+                        sysenviron=envsys,
                     ),
                 )
         else:
@@ -2876,10 +2877,8 @@ class PaymentAnswer(CodenerixModel):
                                             error = (
                                                 3,
                                                 _(
-                                                    "Missing {} in your confirmation request".format(  # noqa: E501
-                                                        field,
-                                                    ),
-                                                ),
+                                                    "Missing {} in your confirmation request",  # noqa: E501
+                                                ).format(field),
                                             )
                                             logger.error(
                                                 f"PS03: Missing {field} for "
@@ -3188,9 +3187,14 @@ class PaymentReturn(CodenerixModel):
         if self.amount + total_returned > self.payment.total:
             raise ValidationError(
                 _(
-                    f"Total amount of returns ({self.amount + total_returned})"
-                    " exceeds the payment total ({self.payment_total})",
+                    "Total amount of returns (%(returned)s) exceeds the "
+                    "payment total (%(total)s)",
                 ),
+                code="exceeds_payment_total",
+                params={
+                    "returned": self.amount + total_returned,
+                    "total": self.payment.total,
+                },
             )
 
     def save(self, *args, **kwargs):
@@ -3273,13 +3277,16 @@ class PaymentReturn(CodenerixModel):
                 error = (
                     12,
                     _(
-                        "Total amount of returns "
-                        f"({total_returned + total_this_return}) "
-                        "would exceeds "
-                        f"the payment total ({pr.total})"
-                        f" (already returned: {total_returned}, "
-                        f"this return: {total_this_return})",
-                    ),
+                        "Total amount of returns (%(after)s) would exceed "
+                        "the payment total (%(total)s) (already returned: "
+                        "%(returned)s, this return: %(this)s)",
+                    )
+                    % {
+                        "after": total_returned + total_this_return,
+                        "total": pr.total,
+                        "returned": total_returned,
+                        "this": total_this_return,
+                    },
                 )
                 self.error = True
                 self.error_txt = json.dumps(
@@ -3438,9 +3445,10 @@ class PaymentReturn(CodenerixModel):
                     error = (
                         1,
                         _(
-                            f"Yeepay cancel error: code={code} "
-                            f"message={message}",
-                        ),
+                            "Yeepay refund error: code=%(code)s "
+                            "message=%(message)s",
+                        )
+                        % {"code": code, "message": message},
                     )
                     logger.error(
                         f"PT01: Yeepay return payment error for payment "
