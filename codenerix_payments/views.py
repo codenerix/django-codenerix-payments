@@ -746,44 +746,7 @@ class Verifysign(View):
     @method_decorator(login_required)
     def get(self, request, *args, **kwargs):
         answer = {"hola": "OK"}
-        """
-        print(request.__dict__)
-        print(request.GET)
-        print("_______________________")
-        print(request._post.keys())
-        print(len(request._post.keys()))
-        print("_______________________")
-        post_str = list(request._post.keys())[0]
-        print(post_str)
-        print(type(post_str))
-        print("_______________________")
-        post = json.loads(post_str)
-        print(post)
-        print("_______________________")
-        """
-
-        # print(request.GET['authtoken'])
         return HttpResponse(
             json.dumps(answer),
             content_type="application/json",
         )
-
-        # # Get PaymentRequest if any
-        # locator = kwargs.get('locator', None)
-        # if locator:
-        #     pr = PaymentRequest.objects.filter(locator=locator).first()
-        # else:
-        #     pr = None
-
-        # # Check if it is already paid
-        # paid = pr.paymentanswers.filter(ref__isnull=False).first()
-
-        # # Build context
-        # context = {}
-        # context['request'] = pr
-        # context['confirmation'] = paid
-        # context['error'] = kwargs.get('error', None)
-        # context['action'] = kwargs.get('action', None)
-
-        # # Render
-        # return render(request, self.template_name, context)
