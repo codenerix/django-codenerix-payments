@@ -24,6 +24,7 @@ import hashlib
 import json
 import logging
 import math
+import re
 import sys
 import tempfile
 import time
@@ -108,6 +109,9 @@ REDSYS_LANG_MAP = {
 }
 
 logger = logging.getLogger(__name__)
+
+# Redsys Ds_Response: four digits; 0000 to 0099 authorise a payment
+REDSYS_RESPONSE = re.compile(r"[0-9]{4}")
 
 
 def redsys_signature(authkey, order, paramsb64, recode=False):
@@ -2761,14 +2765,60 @@ class PaymentAnswer(CodenerixModel):
                             # {"Ds_Date":"23\/08\/2016","Ds_Hour":"17:52","Ds_SecurePayment":"1","Ds_Card_Number":"454881******0004","Ds_Card_Country":"724","Ds_Amount":"1200","Ds_Currency":"978","Ds_Order":"00000015","Ds_MerchantCode":"999008881","Ds_Terminal":"001","Ds_Response":"0000","Ds_MerchantData":"","Ds_TransactionType":"0","Ds_ConsumerLanguage":"1","Ds_AuthorisationCode":"629178"} # noqa: E501
 
                             # Get info
+                            order = params.get("Ds_Order", None)
+                            response = params.get("Ds_Response", None)
                             amount = params.get("Ds_Amount", None)
-                            authorisation = params.get(
-                                "Ds_AuthorisationCode",
-                                None,
+                            # Optional for Redsys: absent is "no code"
+                            authorisation = (
+                                params.get("Ds_AuthorisationCode") or ""
                             ).strip()
 
+                            # Redsys sends back the order it was given, so a
+                            # notification for another request is refused
+                            if order != pr.order_ref:
+                                error = (
+                                    3,
+                                    _(
+                                        "Order doesn't match the payment "
+                                        "request",
+                                    ),
+                                )
+                                logger.error(
+                                    "PS03: Order doesn't match for payment "
+                                    "%s: remote=%r",
+                                    pr.locator,
+                                    order,
+                                )
+                            elif not (
+                                isinstance(response, str)
+                                and REDSYS_RESPONSE.fullmatch(response)
+                            ):
+                                error = (
+                                    3,
+                                    _(
+                                        "Missing or invalid response code "
+                                        "in your confirmation request",
+                                    ),
+                                )
+                                logger.error(
+                                    "PS03: Missing or invalid response "
+                                    "code for payment %s: %r",
+                                    pr.locator,
+                                    response,
+                                )
+                            elif int(response) > 99:
+                                # Not authorised (denied, or not a payment)
+                                answer["errorcode"] = response
+                                error = (4, redsys_error(response))
+                                logger.error(
+                                    "PS04: Payment %s not authorised: "
+                                    "Ds_Response=%r",
+                                    pr.locator,
+                                    response,
+                                )
+
                             # Check if payment is ready for confirmation
-                            if amount and authorisation:
+                            elif amount and authorisation:
                                 if float(amount) / 100 == self.payment.total:
                                     # Everything is fine, payer verified and
                                     # payment authorized
