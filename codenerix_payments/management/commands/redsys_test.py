@@ -25,12 +25,14 @@
 # CIP: 123456
 
 import os
+import pathlib
 import tempfile
 import time
+import webbrowser
 
-import commands  # type: ignore
 from codenerix_lib.debugger import Debugger
 from django.core.management.base import BaseCommand, CommandError
+from django.test import RequestFactory
 
 from codenerix_payments.models import (  # type: ignore
     Currency,
@@ -110,7 +112,7 @@ class Command(BaseCommand, Debugger):
         if len(cs) == 0:
             c = Currency()
             c.name = "Euro"  # "Dollar"
-            c.symbol = "€".decode("utf-8")  # "$"
+            c.symbol = "€"  # "$"
             c.iso4217 = currency_id
             c.price = 1.0  # 1.14
             c.save()
@@ -121,6 +123,9 @@ class Command(BaseCommand, Debugger):
             raise OSError(
                 "Currency {} found more than once".format(currency_id),
             )
+
+        # The confirmation methods record the caller's IP from a request
+        request = RequestFactory().get("/")
 
         # Payment Request
         if alloptions or "create" in actions:
@@ -211,9 +216,7 @@ class Command(BaseCommand, Debugger):
                     os.close(fd)
 
                     # Call browser
-                    commands.getstatusoutput(  # nosec B605
-                        "google-chrome {}".format(filename),
-                    )
+                    webbrowser.open(pathlib.Path(filename).as_uri())
                     input("When you are ready to keep going, hit enter!")
 
                     # Delete temporal file
@@ -233,11 +236,11 @@ class Command(BaseCommand, Debugger):
                 ):
                     # Get args
                     url = confirmation.split("?")[0]
-                    args = confirmation.split("?")[1]
+                    query = confirmation.split("?")[1]
 
                     # Process the confirmation URL
                     data = {}
-                    for arg in args.split("&"):
+                    for arg in query.split("&"):
                         argsp = arg.split("=")
                         key = argsp[0]
                         value = "=".join(argsp[1:])
@@ -282,7 +285,7 @@ class Command(BaseCommand, Debugger):
                         self.debug("Confirm payment", color="blue")
                         pc = PaymentConfirmation()
                         try:
-                            pc.confirm(pr, data)
+                            pc.confirm(pr, data, request)
                             self.debug("Payment confirmed", color="green")
                         except PaymentError as e:
                             self.debug(
@@ -295,7 +298,7 @@ class Command(BaseCommand, Debugger):
                         self.debug("Cancel payment", color="blue")
                         pc = PaymentConfirmation()
                         try:
-                            pc.cancel(pr, data)
+                            pc.cancel(pr, data, request)
                             self.debug("Payment canceled", color="yellow")
                         except PaymentError as e:
                             self.debug(
@@ -322,7 +325,7 @@ class Command(BaseCommand, Debugger):
                     "Ds_SignatureVersion": ["HMAC_SHA256_V1"],
                 }
                 try:
-                    pa.success(pr, data)
+                    pa.success(pr, data, request)
                 except PaymentError as e:
                     self.debug(
                         "Payment not confirmed by the remote system: "

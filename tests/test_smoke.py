@@ -15,10 +15,6 @@ import codenerix_payments
 
 PACKAGE_DIR = Path(codenerix_payments.__file__).parent
 
-# Imports the Python 2 module `commands`, so it cannot be imported on Python 3.
-# strict: the day it imports, this test fails and the entry must go.
-BROKEN_MODULES = {"codenerix_payments.management.commands.redsys_test"}
-
 
 def _modules() -> list[str]:
     infos = pkgutil.walk_packages([str(PACKAGE_DIR)], prefix="codenerix_payments.")
@@ -49,21 +45,10 @@ def test_every_module_is_found() -> None:
     modules = _modules()
     assert "codenerix_payments.models" in modules
     assert "codenerix_payments.management.commands.paypal_test" in modules
-    assert BROKEN_MODULES <= set(modules)
+    assert "codenerix_payments.management.commands.redsys_test" in modules
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        pytest.param(
-            name,
-            marks=pytest.mark.xfail(raises=ModuleNotFoundError, strict=True),
-        )
-        if name in BROKEN_MODULES
-        else name
-        for name in _modules()
-    ],
-)
+@pytest.mark.parametrize("name", _modules())
 def test_module_imports(name: str) -> None:
     importlib.import_module(name)
 

@@ -22,6 +22,7 @@ import time
 
 from codenerix_lib.debugger import Debugger
 from django.core.management.base import BaseCommand, CommandError
+from django.test import RequestFactory
 
 from codenerix_payments.models import (  # type: ignore
     Currency,
@@ -100,7 +101,7 @@ class Command(BaseCommand, Debugger):
         if len(cs) == 0:
             c = Currency()
             c.name = "Euro"  # "Dollar"
-            c.symbol = "€".decode("utf-8")  # "$"
+            c.symbol = "€"  # "$"
             c.iso4217 = currency_id
             c.price = 1.0  # 1.14
             c.save()
@@ -111,6 +112,9 @@ class Command(BaseCommand, Debugger):
             raise OSError(
                 "Currency {} found more than once".format(currency_id),
             )
+
+        # The confirmation methods record the caller's IP from a request
+        request = RequestFactory().get("/")
 
         # Payment Request
         if alloptions or "create" in actions:
@@ -220,7 +224,7 @@ class Command(BaseCommand, Debugger):
                         self.debug("Confirm payment", color="blue")
                         pc = PaymentConfirmation()
                         try:
-                            pc.confirm(pr, data)
+                            pc.confirm(pr, data, request)
                             self.debug("Payment confirmed", color="green")
                         except PaymentError as e:
                             self.debug(
@@ -233,7 +237,7 @@ class Command(BaseCommand, Debugger):
                         self.debug("Cancel payment", color="blue")
                         pc = PaymentConfirmation()
                         try:
-                            pc.cancel(pr, data)
+                            pc.cancel(pr, data, request)
                             self.debug("Payment canceled", color="yellow")
                         except PaymentError as e:
                             self.debug(
