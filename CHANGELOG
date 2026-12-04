@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spanish catalog: wrong fuzzy guesses corrected, missing translations
   added, and the compiled catalog, last built in August 2025, rebuilt.
 - The paypal_test and redsys_test management commands run on Python 3.
+- A Redsys notification without Ds_AuthorisationCode, which Redsys
+  marks optional, gets the missing authorisation code error instead of a
+  server error.
 
 ### Added
 - CI: ruff and mypy once, the test suite on Python 3.11 to 3.14.
@@ -52,6 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - A Redsys callback with a wrong signature no longer receives, stores or
   logs the signature the server expected.
+- A Redsys notification is accepted only when its Ds_Order is the order of
+  the payment request it confirms and its Ds_Response is an authorisation
+  (0000 to 0099). Before, a correctly signed notification could confirm
+  another payment request of the same amount, or a denied payment.
+- The Redsys signature is compared in constant time.
+- All earlier versions are affected; projects using Redsys should upgrade.
 
 ## [4.0.18] - 2026-04-27
 ### Fixed
