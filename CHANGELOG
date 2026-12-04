@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   running google-chrome.
 - Verifysign: unreachable code removed, no behaviour change.
 - README: SonarCloud quality gate badge.
+- The approval error and Paypal unauthorized access logs show the
+  exception text instead of its repr.
 
 ### Fixed
 - Refunds of a payment that is not paid are refused with error PT04;
@@ -35,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   translated (refund limits, Yeepay cancel and refund errors, wrong
   environment, missing Yeepay fields); they are translated now, and
   "would exceeds" reads "would exceed".
+- Spanish: "Símbolo", "Sí" and "Texto del error" instead of "Simbolo",
+  "Si" and "Error del text".
 - confirmation.html showed "All" twice for a fully refunded payment, and
   its refund status always showed ERROR.
 - Spanish catalog: wrong fuzzy guesses corrected, missing translations
@@ -44,6 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - CI: ruff and mypy once, the test suite on Python 3.11 to 3.14.
 - SECURITY.md and RELEASING.md.
+
+### Security
+- A Redsys callback with a wrong signature no longer receives, stores or
+  logs the signature the server expected.
 
 ## [4.0.18] - 2026-04-27
 ### Fixed
