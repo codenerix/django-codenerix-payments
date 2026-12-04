@@ -7,9 +7,11 @@ import logging
 from unittest import mock
 
 import pytest
+from django.apps import apps
 from django.conf import settings
 from django.test import Client
 from django.urls import reverse
+from django.utils import translation
 from django.utils.crypto import constant_time_compare
 
 from codenerix_payments import models
@@ -69,6 +71,13 @@ def _paid(pr: PaymentRequest) -> bool:
     return pr.is_paid()
 
 
+def _refused(pr: PaymentRequest, answer: dict) -> None:
+    # A refusal says KO, leaves no reference on any answer and does not pay
+    assert answer["json"]["result"] == "KO"
+    assert not pr.paymentanswers.exclude(ref__isnull=True).exclude(ref="").exists()
+    assert not _paid(pr)
+
+
 def _stored_text() -> str:
     return "\n".join(f"{pa.error_txt} {pa.answer}" for pa in PaymentAnswer.objects.all())
 
@@ -111,7 +120,7 @@ def test_notification_for_another_request_is_refused(make_request) -> None:
     answer = _notify(second, signed_for=first)
     assert answer["json"]["error"] == 3
     assert answer["json"]["errortxt"] == "Order doesn't match the payment request"
-    assert not _paid(second)
+    _refused(second, answer)
     # The same notification pays the request it was made for
     assert _notify(first)["json"] == {"result": "OK"}
     assert _paid(first)
@@ -130,7 +139,7 @@ def test_notification_for_another_request_is_refused(make_request) -> None:
 def test_near_miss_order_is_refused(pr, order) -> None:
     answer = _notify(pr, Ds_Order=order(pr.order_ref))
     assert answer["json"]["error"] == 3
-    assert not _paid(pr)
+    _refused(pr, answer)
 
 
 @pytest.mark.parametrize("response", ["0000", "0050", "0099"])
@@ -144,7 +153,7 @@ def test_denied_response_is_refused(pr, response: str) -> None:
     answer = _notify(pr, Ds_Response=response)
     assert answer["json"]["error"] == 4
     assert answer["json"]["errorcode"] == response
-    assert not _paid(pr)
+    _refused(pr, answer)
 
 
 @pytest.mark.parametrize(
@@ -172,7 +181,7 @@ def test_malformed_response_is_refused(pr, response) -> None:
         answer["json"]["errortxt"]
         == "Missing or invalid response code in your confirmation request"
     )
-    assert not _paid(pr)
+    _refused(pr, answer)
 
 
 def test_authorised_without_authorisation_code(pr) -> None:
@@ -180,7 +189,7 @@ def test_authorised_without_authorisation_code(pr) -> None:
     answer = _notify(pr, Ds_AuthorisationCode=ABSENT)
     assert answer["json"]["error"] == 3
     assert answer["json"]["errortxt"] == "Missing authorisation code in your confirmation request"
-    assert not _paid(pr)
+    _refused(pr, answer)
 
 
 def test_signature_is_compared_in_constant_time(pr) -> None:
@@ -195,3 +204,69 @@ def test_non_ascii_signature_is_a_wrong_signature(pr) -> None:
     answer = _post(pr, _params(pr), chr(0xF1) + _sign(pr, _params(pr))[1:])
     assert answer["json"]["error"] == 9
     assert not _paid(pr)
+
+
+def _windows(value: str, size: int = 12) -> set[str]:
+    # Any 12 characters of the value in a row count as a leak
+    return {value[i : i + size] for i in range(len(value) - size + 1)}
+
+
+def _everything_stored() -> str:
+    # Every field of every row of every installed model
+    parts = []
+    for model in apps.get_models():
+        for row in model._default_manager.all():
+            parts.extend(str(getattr(row, f.attname)) for f in model._meta.concrete_fields)
+    return "\n".join(parts)
+
+
+@pytest.mark.parametrize(
+    "near",
+    [
+        pytest.param(lambda s: s[:-1] + ("A" if s[-1] != "A" else "B"), id="last-changed"),
+        pytest.param(lambda s: s[:6], id="first-6"),
+        pytest.param(lambda s: s[:-1], id="prefix"),
+        pytest.param(lambda s: s + "A", id="one-more"),
+    ],
+)
+def test_near_miss_signature_is_refused(pr, near) -> None:
+    params = _params(pr)
+    answer = _post(pr, params, near(_sign(pr, params)))
+    assert answer["json"]["error"] == 9
+    assert not _paid(pr)
+
+
+def test_expected_signature_is_nowhere(pr, capsys, caplog) -> None:
+    params = _params(pr)
+    expected = _sign(pr, params)
+    bodies = []
+    # Only wrong values are sent: what the caller sends is stored as sent
+    with caplog.at_level(logging.DEBUG):
+        bodies.append(_post(pr, params, "wrong")["body"])
+        unknown = _post(pr, params, "wrong", version="HMAC_SHA512_V2")
+        bodies.append(unknown["body"])
+    assert unknown["json"]["error"] == 9
+    assert not _paid(pr)
+    captured = capsys.readouterr()
+    places = {
+        "body": "\n".join(bodies),
+        "rows": _everything_stored(),
+        "stdout": captured.out,
+        "stderr": captured.err,
+        "logs": "\n".join(r.getMessage() for r in caplog.records),
+    }
+    for where, text in places.items():
+        assert not [w for w in _windows(expected) if w in text], where
+
+
+def test_wrong_signature_in_spanish(pr) -> None:
+    with translation.override("es"):
+        answer = _post(pr, _params(pr), "wrong")
+        order = _notify(pr, Ds_Order=ABSENT)
+        response = _notify(pr, Ds_Response=ABSENT)
+    assert answer["json"]["errortxt"] == "Firma no válida"
+    assert order["json"]["errortxt"] == "El pedido no coincide con la solicitud de pago"
+    assert (
+        response["json"]["errortxt"]
+        == "Falta el código de respuesta o no es válido en su solicitud de confirmación"
+    )

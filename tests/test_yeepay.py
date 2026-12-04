@@ -116,3 +116,11 @@ def test_decryption_error_is_logged_escaped(yeepay, caplog) -> None:
     assert len(messages) == 1
     assert "\n" not in messages[0]
     assert repr(FORGED) in messages[0]
+
+
+def test_not_json_answer_does_not_carry_the_decrypted_text(yeepay) -> None:
+    # PS11 is reached by a decrypted text that parses to nothing; the caller
+    # gets the code and the fixed text, never what was decrypted
+    answer = _callback(yeepay, lambda response: " {} ")
+    assert answer == {"result": "KO", "error": 11, "errortxt": "Data is not JSON"}
+    assert all(json.loads(pa.answer or "{}") == answer for pa in PaymentAnswer.objects.all())
