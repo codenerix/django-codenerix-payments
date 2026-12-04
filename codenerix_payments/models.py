@@ -2860,22 +2860,14 @@ class PaymentAnswer(CodenerixModel):
                                     )
 
                         else:
-                            error = (
-                                9,
-                                _(
-                                    "Invalid signature version: our={our} - "
-                                    "remote={remote}",
-                                ).format(
-                                    our=signature_internal,
-                                    remote=signature,
-                                ),
-                            )
+                            # Never disclose signature_internal: it is the
+                            # signature these parameters need, and the caller
+                            # could send them again with it
+                            error = (9, _("Invalid signature"))
                             logger.error(
                                 "PS09: Invalid signature for payment "
-                                "%s: our=%s - "
-                                "remote=%r",
+                                "%s: remote=%r",
                                 pr.locator,
-                                signature_internal,
                                 signature,
                             )
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 08:06+0000\n"
+"POT-Creation-Date: 2026-12-04 11:16+0000\n"
 "PO-Revision-Date: 2026-12-04 09:30+0100\n"
 "Last-Translator:   <juanmi@juanmitaboada.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,7 +77,7 @@ msgstr "Precio"
 msgid "ISO4217"
 msgstr "ISO4217"
 
-#: models.py:695 models.py:850 models.py:1840 models.py:2438 models.py:3282
+#: models.py:695 models.py:850 models.py:1840 models.py:2438 models.py:3274
 msgid "Locator"
 msgstr "Localizador"
 
@@ -110,13 +110,13 @@ msgid "Real"
 msgstr "Real"
 
 #: models.py:756 models.py:864 models.py:1819 models.py:1847 models.py:2398
-#: models.py:2445 models.py:3237 models.py:3293
+#: models.py:2445 models.py:3229 models.py:3285
 #: templates/codenerix_payments/confirmation.html:9
 #: templates/codenerix_payments/payreturn.html:4 views.py:114
 msgid "Error"
 msgstr "Error"
 
-#: models.py:761 models.py:1824 models.py:2403 models.py:3242 views.py:115
+#: models.py:761 models.py:1824 models.py:2403 models.py:3234 views.py:115
 msgid "Error Text"
 msgstr "Error del text"
 
@@ -125,7 +125,7 @@ msgid "Cancelled"
 msgstr "Cancelado"
 
 #: models.py:769 models.py:858 models.py:926 models.py:1845 models.py:2443
-#: models.py:3291
+#: models.py:3283
 msgid "Total"
 msgstr "Total"
 
@@ -133,26 +133,26 @@ msgstr "Total"
 msgid "Notes"
 msgstr "Notas"
 
-#: models.py:782 models.py:854 models.py:2405 models.py:3244 views.py:218
+#: models.py:782 models.py:854 models.py:2405 models.py:3236 views.py:218
 #: views.py:334
 msgid "Request"
 msgstr "Solicitud"
 
-#: models.py:783 models.py:855 models.py:2406 models.py:3245 views.py:219
+#: models.py:783 models.py:855 models.py:2406 models.py:3237 views.py:219
 #: views.py:335
 msgid "Answer"
 msgstr "Respuesta"
 
-#: models.py:785 models.py:2408 models.py:2441 models.py:3247
+#: models.py:785 models.py:2408 models.py:2441 models.py:3239
 msgid "Request date"
 msgstr "Fecha de solicitud"
 
-#: models.py:791 models.py:2414 models.py:2442 models.py:3253
+#: models.py:791 models.py:2414 models.py:2442 models.py:3245
 msgid "Answer date"
 msgstr "Fecha de respuesta"
 
 #: models.py:797 models.py:866 models.py:932 models.py:1826 models.py:1850
-#: models.py:2420 models.py:2448 models.py:3259 models.py:3294
+#: models.py:2420 models.py:2448 models.py:3251 models.py:3286
 msgid "IP"
 msgstr "IP"
 
@@ -160,7 +160,7 @@ msgstr "IP"
 msgid "Feedback"
 msgstr "Feedback"
 
-#: models.py:849 models.py:3281
+#: models.py:849 models.py:3273
 msgid "User"
 msgstr "Usuario"
 
@@ -168,7 +168,7 @@ msgstr "Usuario"
 msgid "Number"
 msgstr "Número"
 
-#: models.py:860 models.py:928 models.py:1846 models.py:2444 models.py:3292
+#: models.py:860 models.py:928 models.py:1846 models.py:2444 models.py:3284
 msgid "Currency"
 msgstr "Moneda"
 
@@ -202,8 +202,8 @@ msgstr "Aprobación"
 msgid "Returned"
 msgstr "Devuelto"
 
-#: models.py:994 models.py:1391 models.py:1935 models.py:2647 models.py:3146
-#: models.py:3471
+#: models.py:994 models.py:1391 models.py:1935 models.py:2647 models.py:3138
+#: models.py:3463
 #, python-brace-format
 msgid "Unknown protocol '{protocol}'"
 msgstr "El protocolo '{protocol}' es desconocido"
@@ -231,7 +231,7 @@ msgstr ""
 "Moneda desconocida para este protocolo '{currency}' (disponibles: EUR, USD, "
 "GBP, JPY, CHF y CAD)"
 
-#: models.py:1417 models.py:1957 models.py:2671 models.py:3493
+#: models.py:1417 models.py:1957 models.py:2671 models.py:3485
 #, python-brace-format
 msgid ""
 "Wrong environment: this transaction is for '{selfenviron}' environment and "
@@ -267,7 +267,7 @@ msgstr "Referencia de solicitud"
 msgid "Ref"
 msgstr "Ref"
 
-#: models.py:1888 models.py:3191
+#: models.py:1888 models.py:3183
 msgid "Payment already processed"
 msgstr "Pago ya procesado"
 
@@ -316,7 +316,7 @@ msgstr "Falta el ID del pago"
 msgid "Missing PayerId"
 msgstr "Falta el ID del pagador"
 
-#: models.py:2155 models.py:2904 models.py:3133
+#: models.py:2155 models.py:2896 models.py:3125
 #, python-brace-format
 msgid "Missing information in data: {missing}"
 msgstr "Falta información en los datos: {missing}"
@@ -386,95 +386,94 @@ msgid "Missing info in your confirmation request"
 msgstr "Falta información en tu solicitud de confirmación"
 
 #: models.py:2866
-#, python-brace-format
-msgid "Invalid signature version: our={our} - remote={remote}"
-msgstr "Versión de firma no válida: our={our} - remote={remote}"
+msgid "Invalid signature"
+msgstr "Firma no válida"
 
-#: models.py:2883
+#: models.py:2875
 msgid "Invalid signature version"
 msgstr "Versión de firma no válida"
 
-#: models.py:2894
+#: models.py:2886
 msgid "Ds_MerchantParameters has wrong encoding"
 msgstr "Ds_MerchantParameters tiene una codificación incorrecta"
 
-#: models.py:2897
+#: models.py:2889
 msgid "Missing Ds_MerchantParameters"
 msgstr "Falta Ds_MerchantParameters"
 
-#: models.py:2899
+#: models.py:2891
 msgid "Missing Ds_Signature"
 msgstr "Falta Ds_Signature"
 
-#: models.py:2901
+#: models.py:2893
 msgid "Missing Ds_SignatureVersion"
 msgstr "Falta Ds_SignatureVersion"
 
-#: models.py:2982
+#: models.py:2974
 msgid "Missing {} in your confirmation request"
 msgstr "Falta {} en su solicitud de confirmación"
 
-#: models.py:3019
+#: models.py:3011
 msgid "orderId invalid"
 msgstr "orderId inválido"
 
-#: models.py:3036
+#: models.py:3028
 msgid "merchantNo invalid"
 msgstr "merchantNo inválido"
 
-#: models.py:3050
+#: models.py:3042
 msgid "Status is not 'SUCCESS'"
 msgstr "Estado no es 'SUCCESS'"
 
-#: models.py:3061
+#: models.py:3053
 msgid "Amount invalid"
 msgstr "Importe incorrecto"
 
-#: models.py:3073
+#: models.py:3065
 msgid "uniqueOrderNo empty"
 msgstr "uniqueOrderNo vacío"
 
-#: models.py:3095
+#: models.py:3087
 msgid "Data is not JSON"
 msgstr "No son datos JSON"
 
-#: models.py:3118
+#: models.py:3110
 msgid "Customer id unknown"
 msgstr "Código de cliente desconocido"
 
-#: models.py:3216 models.py:3290 views.py:101
+#: models.py:3208 models.py:3282 views.py:101
 msgid "Amount"
 msgstr "Importe"
 
-#: models.py:3223
+#: models.py:3215
 msgid "Return Order Number"
 msgstr "Número de pedido de devolución"
 
-#: models.py:3231
+#: models.py:3223
 msgid "Return Order Reference"
 msgstr "Referencia de pedido de devolución"
 
-#: models.py:3283
+#: models.py:3275
 msgid "Payment Ref"
 msgstr "Ref. del pago"
 
-#: models.py:3284
+#: models.py:3276
 msgid "Order"
 msgstr "Pedido"
 
-#: models.py:3286 views.py:109 views.py:110
+#: models.py:3278 views.py:109 views.py:110
 msgid "Refund"
 msgstr "Devolución"
 
-#: models.py:3288
+#: models.py:3280
 msgid "Request Date"
 msgstr "Fecha de solicitud"
 
-#: models.py:3289
+#: models.py:3281
 msgid "Answer Date"
 msgstr "Fecha de respuesta"
 
-#: models.py:3318
+#: models.py:3310
 #, python-format
 msgid ""
 "Total amount of returns (%(returned)s) exceeds the payment total (%(total)s)"
@@ -482,7 +481,7 @@ msgstr ""
 "El total de las devoluciones (%(returned)s) supera el total del pago "
 "(%(total)s)"
 
-#: models.py:3408
+#: models.py:3400
 #, python-format
 msgid ""
 "Total amount of returns (%(after)s) would exceed the payment total "
@@ -491,15 +490,15 @@ msgstr ""
 "El total de las devoluciones (%(after)s) superaría el total del pago "
 "(%(total)s) (ya devuelto: %(returned)s, esta devolución: %(this)s)"
 
-#: models.py:3450
+#: models.py:3442
 msgid "Return payment not supported for this protocol"
 msgstr "Este protocolo no admite devoluciones"
 
-#: models.py:3508
+#: models.py:3500
 msgid "Payment is not paid, access denied!"
 msgstr "El pago no está pagado, ¡acceso denegado!"
 
-#: models.py:3591
+#: models.py:3583
 #, python-format
 msgid "Yeepay refund error: code=%(code)s message=%(message)s"
 msgstr "Error de devolución de Yeepay: código=%(code)s mensaje=%(message)s"
@@ -637,6 +636,10 @@ msgstr "Devolución de pago"
 #: views.py:592
 msgid "User not authenticated"
 msgstr "Usuario no autenticado"
+
+#, python-brace-format
+#~ msgid "Invalid signature version: our={our} - remote={remote}"
+#~ msgstr "Versión de firma no válida: our={our} - remote={remote}"
 
 #, fuzzy
 #~ msgid "Payment already returned"
