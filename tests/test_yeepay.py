@@ -1,0 +1,118 @@
+"""Yeepay messages and logs, with the gateway client and the encryptor patched:
+no network call and no real key."""
+
+import json
+import logging
+from unittest import mock
+
+import pytest
+from django.test import RequestFactory
+from django.utils import translation
+
+from codenerix_payments import models
+from codenerix_payments.models import (
+    PaymentAnswer,
+    PaymentConfirmation,
+    PaymentError,
+    PaymentRequest,
+    PaymentReturn,
+)
+
+FORGED = "x\nPS00: payment confirmed"
+
+
+@pytest.fixture
+def yeepay(payments, make_request) -> PaymentRequest:
+    # Created as Redsys (saving a Yeepay request calls the gateway), then
+    # switched to Yeepay
+    payments["yeepay"] = {
+        "protocol": "yeepay",
+        "app_key": "app",
+        "private_key": "private",
+        "public_key": "public",
+        "merchant_number": "M1",
+    }
+    pr = make_request()
+    PaymentRequest.objects.filter(pk=pr.pk).update(
+        protocol="yeepay",
+        answer=json.dumps({"result": {"uniqueOrderNo": "U1"}}),
+    )
+    pr.refresh_from_db()
+    return pr
+
+
+@pytest.fixture
+def client_answers():
+    client = mock.Mock()
+    client.post.return_value = {"result": {"code": "E1", "message": "no"}}
+    with mock.patch.object(models, "yeepay_client", return_value=client) as factory:
+        yield factory
+
+
+def _refund(pr: PaymentRequest) -> PaymentError:
+    with pytest.raises(PaymentError) as exc:
+        PaymentReturn().do_return(pr, {"amount": "1"}, RequestFactory().get("/"))
+    return exc.value
+
+
+@pytest.mark.parametrize(
+    ("language", "text"),
+    [
+        ("en", "Yeepay refund error: code=E1 message=no"),
+        ("es", "Error de devolución de Yeepay: código=E1 mensaje=no"),
+    ],
+)
+def test_refused_refund(yeepay, mark_paid, client_answers, language: str, text: str) -> None:
+    mark_paid(yeepay)
+    with translation.override(language):
+        error = _refund(yeepay)
+    assert error.args == (1, text)
+    client_answers.assert_called_once()
+
+
+def test_unpaid_refund_never_calls_the_gateway(yeepay, client_answers) -> None:
+    assert _refund(yeepay).args[0] == 4
+    client_answers.assert_not_called()
+
+
+def test_refused_cancel(yeepay, client_answers) -> None:
+    with pytest.raises(PaymentError) as exc:
+        PaymentConfirmation().cancel(yeepay, {}, RequestFactory().get("/"))
+    assert exc.value.args == (1, "Yeepay cancel error: code=E1 message=no")
+
+
+def _callback(pr: PaymentRequest, decrypt) -> dict:
+    encryptor = mock.Mock()
+    encryptor.envelope_decrypt.side_effect = decrypt
+    with (
+        mock.patch.object(models.RSA, "import_key"),
+        mock.patch.object(models, "RsaEncryptor", return_value=encryptor),
+    ):
+        try:
+            return PaymentAnswer().success(
+                pr,
+                {"customerIdentification": "app", "response": FORGED},
+                RequestFactory().get("/"),
+            )
+        except PaymentError as e:
+            return {"error": e.args[0], "errortxt": str(e.args[1])}
+
+
+def test_callback_missing_a_field(yeepay) -> None:
+    info = {"orderAmount": "10", "uniqueOrderNo": "U1", "orderId": "1", "status": "SUCCESS"}
+    answer = _callback(yeepay, lambda response: json.dumps(info))
+    assert answer["error"] == 3
+    assert answer["errortxt"] == "Missing merchantNo in your confirmation request"
+
+
+def test_decryption_error_is_logged_escaped(yeepay, caplog) -> None:
+    def fail(response: str) -> str:
+        raise ValueError(response)
+
+    with caplog.at_level(logging.ERROR):
+        answer = _callback(yeepay, fail)
+    assert answer["error"] == 9
+    messages = [r.getMessage() for r in caplog.records if r.getMessage().startswith("PS09")]
+    assert len(messages) == 1
+    assert "\n" not in messages[0]
+    assert repr(FORGED) in messages[0]
