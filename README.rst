@@ -50,6 +50,26 @@ Quickstart
 
 3. Since Codenerix Payments is a library, you only need to import its parts into your project and use them.
 
+*********************
+Payment notifications
+*********************
+
+When Redsys or Yeepay notifies a payment (the ``success`` action of the
+payment URL), the package calls the view named by the request's ``reverse``:
+``payment_paid(request, locator, answer)`` on a class-based view, or the
+view function itself as ``func(request, "paid", locator, answer, 0)``.
+
+The call is made after every such notification, refused and forged ones
+included (a wrong signature, another order, a denied response, a wrong
+amount). It is not made when the request was already paid (Redsys error
+PS07, Yeepay ``ALREADY_OK``), nor when the notification ends in a server
+error. So the call is not proof of payment: act only when
+``answer.get("result") == "OK"`` and ``"error" not in answer``. For Yeepay,
+``answer["result"]`` is ``"OK"`` also on some refusals (for example a wrong
+order, merchant, status or amount); only the ``"error"`` key tells them
+apart.
+``PaymentRequest.is_paid()`` gives the stored state.
+
 *************
 Documentation
 *************
