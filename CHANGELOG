@@ -11,18 +11,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   publishing (RELEASING.md). The wheel ships exactly the tracked files of
   codenerix_payments except the two Redsys .wsdl files, which no release has
   shipped: the __pycache__ entries the old builds picked up are gone
-  (112 entries, 139 KB in 4.0.18; 48 entries, 79 KB now), and so is the py2
+  (112 entries, 139 KB in 4.0.18; 48 entries, 81 KB now), and so is the py2
   tag. Metadata: SPDX license Apache-2.0, Requires-Python >=3.10, current
   classifiers. Requirements unchanged.
-- PaymentAction: the P001 log message is split differently, same text.
-- Verifysign: the unreachable code after its return is a comment instead of a
-  string, no behaviour change.
-- Catalogs regenerated (source references, new and fuzzy entries); the
-  compiled es catalog is unchanged, so translations shown are the same.
+- Log messages use logging's own formatting; values received from a
+  gateway, a request or an exception are logged with repr, so a newline in
+  them cannot start a line of its own in the log.
+- confirmation.html and payreturn.html use span with a colour style
+  instead of font; same colours.
+- The Yeepay refund error says "refund" instead of "cancel".
+- redsys_test opens the payment form in the default browser instead of
+  running google-chrome.
+- Verifysign: unreachable code removed, no behaviour change.
 - README: SonarCloud quality gate badge.
 
+### Fixed
+- Refunds of a payment that is not paid are refused with error PT04;
+  before, the paid check was always true and the refund went on.
+- An unknown platform raises PaymentError 8 instead of KeyError.
+- The refund validation error showed the literal text
+  {self.payment_total}; it now shows the payment total.
+- Six error messages were filled in before translation and never
+  translated (refund limits, Yeepay cancel and refund errors, wrong
+  environment, missing Yeepay fields); they are translated now, and
+  "would exceeds" reads "would exceed".
+- confirmation.html showed "All" twice for a fully refunded payment, and
+  its refund status always showed ERROR.
+- Spanish catalog: wrong fuzzy guesses corrected, missing translations
+  added, and the compiled catalog, last built in August 2025, rebuilt.
+- The paypal_test and redsys_test management commands run on Python 3.
+
 ### Added
-- CI: ruff and mypy once, the smoke test suite on Python 3.11 to 3.14.
+- CI: ruff and mypy once, the test suite on Python 3.11 to 3.14.
 - SECURITY.md and RELEASING.md.
 
 ## [4.0.18] - 2026-04-27
