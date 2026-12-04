@@ -95,3 +95,11 @@ ENV/
 dist
 
 .mypy_cache/
+
+# Tool caches (.mypy_cache/ is above)
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# make publish: tag message, left behind if `git tag` fails
+.tagmsg

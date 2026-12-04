@@ -1,0 +1,120 @@
+.PHONY: default cleancache lint test locales release-guards build-check publish
+
+VERSION := $(shell grep -oP '__version__ = "\K[^"]+' codenerix_payments/__init__.py)
+
+default: test
+
+cleancache:
+	-# Clean cache...
+	@for d in __pycache__ .mypy_cache .pytest_cache .ruff_cache .cache .tox ; do \
+		find . -type d -name "$$d" -exec rm -rf {} +; \
+	done
+
+lint:
+	-# Lint and type checks, same commands as the CI workflow...
+	uv run ruff check .
+	@# Only tests/ is formatted yet; the package keeps its layout until its cleanup
+	uv run ruff format --check tests
+	@# python -m puts the repo root first on sys.path: yop-python-sdk installs a
+	@# top-level `tests` package that would hide tests/ (and tests.settings)
+	uv run python -m mypy codenerix_payments
+
+test:
+	-# Run tests...
+	uv run python -m pytest
+
+locales:
+	-# Rebuild and compile the translation catalogues (needs gettext)...
+	@# Run from the package with the test settings, so the catalogue holds this
+	@# package's strings only, whatever project it is linked into. PYTHONPATH
+	@# puts the repo root first: yop-python-sdk installs a top-level `tests`
+	@# package that would hide tests.settings. Only es is compiled: en is the
+	@# source language and ships no .mo.
+	cd codenerix_payments && PYTHONPATH=.. DJANGO_SETTINGS_MODULE=tests.settings \
+		uv run django-admin cdnx_makemessages -l en -l es
+	cd codenerix_payments && PYTHONPATH=.. DJANGO_SETTINGS_MODULE=tests.settings \
+		uv run django-admin compilemessages -l es
+
+release-guards:
+	-# Pre-flight checks for $(VERSION)...
+	@test -n "$(VERSION)" || { echo "ERROR: could not read __version__"; exit 1; }
+	@# `publish` pushes the local master, so the release must be cut from it
+	@branch=$$(git rev-parse --abbrev-ref HEAD); test "$$branch" = master || { \
+		echo "ERROR: on branch $$branch, releases are cut from master"; exit 1; }
+	@# HEAD must contain origin/master as it is now (equal, or plus the
+	@# uncommitted or committed version bump), so the push is a fast-forward
+	@git fetch --quiet origin +refs/heads/master:refs/remotes/origin/master || { \
+		echo "ERROR: could not fetch master from origin"; exit 1; }
+	@git merge-base --is-ancestor origin/master HEAD || { \
+		echo "ERROR: origin/master is not an ancestor of HEAD (pull or rebase first)"; exit 1; }
+	@if git rev-parse "v$(VERSION)" >/dev/null 2>&1; then \
+		echo "ERROR: tag v$(VERSION) already exists locally (forgot to bump __version__?)"; exit 1; fi
+	@if git ls-remote --tags --exit-code origin "refs/tags/v$(VERSION)" >/dev/null 2>&1; then \
+		echo "ERROR: tag v$(VERSION) already exists on origin (forgot to bump __version__?)"; exit 1; fi
+	@grep -q "^## \[$(VERSION)\]" CHANGELOG || { \
+		echo "ERROR: no CHANGELOG entry for $(VERSION)"; exit 1; }
+	@# `git commit -am` below only picks up TRACKED files, so an untracked file
+	@# that belongs in the release would be silently left out of it.
+	@untracked=$$(git ls-files --others --exclude-standard); \
+	 if [ -n "$$untracked" ]; then \
+		echo "ERROR: untracked files present -- git add them, or add them to .gitignore:"; \
+		echo "$$untracked" | sed 's/^/  /'; exit 1; fi
+	@echo "OK: $(VERSION) ready (tag free locally and on origin, changelog present, no untracked files)"
+
+build-check:
+	-# Local build and wheel content verification...
+	@rm -rf dist
+	uv build
+	@# Same guard as release.yml: the wheel ships exactly the tracked package
+	@# files, minus the two .wsdl excluded on purpose
+	bash scripts/check-wheel-files.sh
+
+publish: release-guards lint test build-check
+	-# Commit, tag and push $(VERSION)...
+	@# Skip the commit when the version bump is already committed
+	git diff --quiet HEAD || git commit -am "Release $(VERSION)"
+	@# Annotated tag, so the release notes live in the tag itself. The message
+	@# is the CHANGELOG section for this version, which release-guards already
+	@# verified is present.
+	@awk '/^## \[$(VERSION)\]/{f=1;print;next} f&&/^## \[/{exit} f' CHANGELOG > .tagmsg
+	@# --cleanup=verbatim: the default cleanup drops every line starting with
+	@# "#", which would strip the CHANGELOG headings from the release notes
+	git tag -a --cleanup=verbatim "v$(VERSION)" -F .tagmsg
+	@rm -f .tagmsg
+	@# --atomic: if origin rejects master, the tag is not pushed either
+	git push --atomic origin master --tags
+	-# Wait for CI on the pushed commit BEFORE publishing anything...
+	@# The local gate only covers one Python; CI runs the whole matrix. A red
+	@# CI must stop the release, not be discovered after it is public.
+	@# `// empty` matters: without it jq prints the literal string "null" when
+	@# no run exists yet, the -n test passes and the loop breaks on the very
+	@# race it is here to absorb.
+	@sha=$$(git rev-parse HEAD); \
+	 echo "Waiting for a CI run on $$sha..."; \
+	 for i in $$(seq 1 30); do \
+		id=$$(gh run list --commit "$$sha" --workflow CI --limit 1 \
+			--json databaseId --jq '.[0].databaseId // empty' 2>/dev/null); \
+		[ -n "$$id" ] && break; \
+		sleep 5; \
+	 done; \
+	 test -n "$$id" || { echo "ERROR: no CI run found for $$sha after 150s"; exit 1; }; \
+	 gh run watch "$$id" --exit-status
+	-# CI is green, publish the release (this triggers the PyPI workflow)...
+	gh release create "v$(VERSION)" --title "$(VERSION)" --notes-from-tag
+	-# Wait for the PyPI publish run, matched to this commit...
+	@# Bare `gh run watch` looks at whatever is in progress right now, so just
+	@# after creating the release it finds nothing, prints "found no in progress
+	@# runs to watch" and exits 0 -- success that was never checked. Poll for
+	@# the Release run whose head commit is ours instead.
+	@sha=$$(git rev-parse HEAD); \
+	 echo "Waiting for the Release run on $$sha..."; \
+	 for i in $$(seq 1 30); do \
+		id=$$(gh run list --workflow Release --event release --limit 10 \
+			--json databaseId,headSha \
+			--jq "[.[] | select(.headSha==\"$$sha\")] | .[0].databaseId // empty" \
+			2>/dev/null); \
+		[ -n "$$id" ] && break; \
+		sleep 5; \
+	 done; \
+	 test -n "$$id" || { echo "ERROR: no Release run found for $$sha after 150s"; exit 1; }; \
+	 gh run watch "$$id" --exit-status

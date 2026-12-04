@@ -1,0 +1,168 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-codenerix-payments"
+dynamic = ["version"]
+description = "Codenerix Payments is a module that enables CODENERIX to manage payments and let clients to pay online."
+readme = "README.rst"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Juan Miguel Taboada Godoy", email = "juanmi@juanmitaboada.com" },
+    { name = "Juan Soler Ruiz", email = "soleronline@gmail.com" },
+]
+keywords = ["django", "codenerix", "management", "erp", "crm", "payments"]
+classifiers = [
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+# Same requirement strings as the setup.py they replace; uv.lock pins the
+# versions this repo is tested against.
+dependencies = [
+    "django-codenerix>=5.0.23",
+    "paypalrestsdk",
+    "oss2",
+    "rsa",
+    "yop-python-sdk>=4.3.0",
+    "cryptography",
+]
+
+[project.urls]
+Homepage = "https://github.com/codenerix/django-codenerix-payments"
+Source = "https://github.com/codenerix/django-codenerix-payments"
+Changelog = "https://github.com/codenerix/django-codenerix-payments/blob/master/CHANGELOG"
+
+# ----------------------------------------------------------------------------
+# Dev dependencies (PEP 735). Installed by default with `uv sync`.
+# Aligned with django-codenerix and codenerix-lib.
+# ----------------------------------------------------------------------------
+[dependency-groups]
+dev = [
+    "pre-commit",
+    # ruff pinned to match the ruff-pre-commit mirror rev so `uv run ruff` and
+    # the hook never diverge.
+    "ruff==0.14.5",
+    "mypy",
+    # Not run in CI yet: the package still has findings to clear first.
+    "basedpyright",
+    # Pytest stack
+    "pytest>=9",
+    "pytest-django",
+    # Markdown lint
+    "pymarkdownlnt",
+    # Type stubs (used by mypy)
+    "django-stubs[compatible-mypy]",
+]
+
+# ----------------------------------------------------------------------------
+# Ruff - linter and formatter (same rules as django-codenerix)
+# ----------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# E, W: pycodestyle | F: pyflakes | B: bugbear | I: isort
+# UP: pyupgrade | COM: flake8-commas
+select = ["E", "F", "W", "B", "I", "UP", "COM"]
+ignore = [
+    # ruff-format handles trailing commas; disable the conflicting rule.
+    "COM812",
+    # ruff-format owns line length; E501 only fires on unsplittable lines.
+    "E501",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Findings the package already had when the toolchain arrived, left for a
+# cleanup of its own; everything outside the package meets every rule.
+"codenerix_payments/**" = [
+    "B007",
+    "I001",
+    "UP006",
+    "UP032",
+    "UP035",
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-single-line = false
+
+[tool.ruff.lint.mccabe]
+max-complexity = 18
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = false
+line-ending = "auto"
+
+# ----------------------------------------------------------------------------
+# Pytest
+# ----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+addopts = "-ra -q"
+DJANGO_SETTINGS_MODULE = "tests.settings"
+# Only tests/: the package ships paypal_test.py and redsys_test.py commands
+testpaths = ["tests"]
+# Repo root first on sys.path: yop-python-sdk installs a top-level `tests`
+# package that would otherwise hide tests/ (and tests.settings)
+pythonpath = ["."]
+python_files = ["test_*.py"]
+
+# ----------------------------------------------------------------------------
+# Type checkers
+# ----------------------------------------------------------------------------
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+
+[tool.django-stubs]
+# Run mypy as `python -m mypy` so tests/ wins over the top-level `tests`
+# package that yop-python-sdk installs
+django_settings_module = "tests.settings"
+
+# jsonfield (migration 0005 only) ships no type information
+[[tool.mypy.overrides]]
+module = ["jsonfield.*"]
+ignore_missing_imports = true
+
+[tool.pyright]
+venvPath         = "."
+venv             = ".venv"
+pythonVersion    = "3.10"
+typeCheckingMode = "standard"
+include          = ["codenerix_payments"]
+
+[tool.pymarkdown]
+# MD013 (line-length) is noise for prose; everything else stays on.
+plugins.md013.enabled = false
+
+# ----------------------------------------------------------------------------
+# Build
+# ----------------------------------------------------------------------------
+[tool.hatch.version]
+path = "codenerix_payments/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["codenerix_payments"]
+exclude = ["codenerix_payments/redsys_real.wsdl", "codenerix_payments/redsys_test.wsdl"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["codenerix_payments", "README.rst", "CHANGELOG", "LICENSE"]
+exclude = ["codenerix_payments/redsys_real.wsdl", "codenerix_payments/redsys_test.wsdl"]
