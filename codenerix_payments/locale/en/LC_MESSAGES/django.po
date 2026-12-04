@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-08 07:41+0200\n"
+"POT-Creation-Date: 2026-12-04 08:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,597 +17,604 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: codenerix_payments/forms.py:36 codenerix_payments/forms.py:71
-#: codenerix_payments/forms.py:110
+#: forms.py:36 forms.py:71 forms.py:110
 msgid "Details"
 msgstr ""
 
-#: codenerix_payments/models.py:83
+#: models.py:83
 msgid "Paypal"
 msgstr ""
 
-#: codenerix_payments/models.py:84
+#: models.py:84
 msgid "Redsys"
 msgstr ""
 
-#: codenerix_payments/models.py:85
+#: models.py:85
 msgid "Redsys XML"
 msgstr ""
 
-#: codenerix_payments/models.py:86
+#: models.py:86
 msgid "Yeepay"
 msgstr ""
 
-#: codenerix_payments/models.py:90
+#: models.py:90
 msgid "Confirm"
 msgstr ""
 
-#: codenerix_payments/models.py:91
+#: models.py:91 views.py:107
 msgid "Cancel"
 msgstr ""
 
-#: codenerix_payments/models.py:479
+#: models.py:479
 #, python-brace-format
 msgid "UNKNOWN CODE {code}"
 msgstr ""
 
-#: codenerix_payments/models.py:616
+#: models.py:616
 #, python-brace-format
 msgid "未知的错误代码 {code}"
 msgstr ""
 
-#: codenerix_payments/models.py:625 codenerix_payments/models.py:661
+#: models.py:625 models.py:661
 msgid "Name"
 msgstr ""
 
-#: codenerix_payments/models.py:632 codenerix_payments/models.py:664
+#: models.py:632 models.py:664
 msgid "Symbol"
 msgstr ""
 
-#: codenerix_payments/models.py:639
+#: models.py:639
 msgid "ISO 4217 Code"
 msgstr ""
 
-#: codenerix_payments/models.py:646 codenerix_payments/models.py:663
+#: models.py:646 models.py:663
 msgid "Price"
 msgstr ""
 
-#: codenerix_payments/models.py:662
+#: models.py:662
 msgid "ISO4217"
 msgstr ""
 
-#: codenerix_payments/models.py:695 codenerix_payments/models.py:850
-#: codenerix_payments/models.py:1820 codenerix_payments/models.py:2373
-#: codenerix_payments/models.py:3155
+#: models.py:695 models.py:850 models.py:1840 models.py:2438 models.py:3282
 msgid "Locator"
 msgstr ""
 
-#: codenerix_payments/models.py:702 codenerix_payments/models.py:1784
-#: codenerix_payments/models.py:2326
+#: models.py:702 models.py:1804 models.py:2391
 msgid "Reference"
 msgstr ""
 
-#: codenerix_payments/models.py:709 codenerix_payments/models.py:915
-#: codenerix_payments/models.py:1821 codenerix_payments/models.py:2374
+#: models.py:709 models.py:917 models.py:1841 models.py:2439
 msgid "Order Number"
 msgstr ""
 
-#: codenerix_payments/models.py:717 codenerix_payments/models.py:920
-#: codenerix_payments/models.py:1822 codenerix_payments/models.py:2375
+#: models.py:717 models.py:922 models.py:1842 models.py:2440
 msgid "Order Reference"
 msgstr ""
 
-#: codenerix_payments/models.py:723
+#: models.py:723
 msgid "Reverse"
 msgstr ""
 
-#: codenerix_payments/models.py:737 codenerix_payments/models.py:856
+#: models.py:737 models.py:856
 msgid "Platform"
 msgstr ""
 
-#: codenerix_payments/models.py:743 codenerix_payments/models.py:857
+#: models.py:743 models.py:857
 msgid "Protocol"
 msgstr ""
 
-#: codenerix_payments/models.py:750
+#: models.py:750
 msgid "Real"
 msgstr ""
 
-#: codenerix_payments/models.py:756 codenerix_payments/models.py:864
-#: codenerix_payments/models.py:1799 codenerix_payments/models.py:1827
-#: codenerix_payments/models.py:2333 codenerix_payments/models.py:2380
-#: codenerix_payments/models.py:3110 codenerix_payments/models.py:3166
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:9
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:4
+#: models.py:756 models.py:864 models.py:1819 models.py:1847 models.py:2398
+#: models.py:2445 models.py:3237 models.py:3293
+#: templates/codenerix_payments/confirmation.html:9
+#: templates/codenerix_payments/payreturn.html:4 views.py:114
 msgid "Error"
 msgstr ""
 
-#: codenerix_payments/models.py:761 codenerix_payments/models.py:1804
-#: codenerix_payments/models.py:2338 codenerix_payments/models.py:3115
+#: models.py:761 models.py:1824 models.py:2403 models.py:3242 views.py:115
 msgid "Error Text"
 msgstr ""
 
-#: codenerix_payments/models.py:763 codenerix_payments/models.py:938
+#: models.py:763 models.py:940 views.py:108
 msgid "Cancelled"
 msgstr ""
 
-#: codenerix_payments/models.py:769 codenerix_payments/models.py:858
-#: codenerix_payments/models.py:924 codenerix_payments/models.py:1825
-#: codenerix_payments/models.py:2378 codenerix_payments/models.py:3164
+#: models.py:769 models.py:858 models.py:926 models.py:1845 models.py:2443
+#: models.py:3291
 msgid "Total"
 msgstr ""
 
-#: codenerix_payments/models.py:776 codenerix_payments/models.py:865
-#: codenerix_payments/views.py:220
+#: models.py:776 models.py:865 views.py:220
 msgid "Notes"
 msgstr ""
 
-#: codenerix_payments/models.py:782 codenerix_payments/models.py:854
-#: codenerix_payments/models.py:2340 codenerix_payments/models.py:3117
-#: codenerix_payments/views.py:218 codenerix_payments/views.py:334
+#: models.py:782 models.py:854 models.py:2405 models.py:3244 views.py:218
+#: views.py:334
 msgid "Request"
 msgstr ""
 
-#: codenerix_payments/models.py:783 codenerix_payments/models.py:855
-#: codenerix_payments/models.py:2341 codenerix_payments/models.py:3118
-#: codenerix_payments/views.py:219 codenerix_payments/views.py:335
+#: models.py:783 models.py:855 models.py:2406 models.py:3245 views.py:219
+#: views.py:335
 msgid "Answer"
 msgstr ""
 
-#: codenerix_payments/models.py:785 codenerix_payments/models.py:2343
-#: codenerix_payments/models.py:2376 codenerix_payments/models.py:3120
+#: models.py:785 models.py:2408 models.py:2441 models.py:3247
 msgid "Request date"
 msgstr ""
 
-#: codenerix_payments/models.py:791 codenerix_payments/models.py:2349
-#: codenerix_payments/models.py:2377 codenerix_payments/models.py:3126
+#: models.py:791 models.py:2414 models.py:2442 models.py:3253
 msgid "Answer date"
 msgstr ""
 
-#: codenerix_payments/models.py:797 codenerix_payments/models.py:866
-#: codenerix_payments/models.py:930 codenerix_payments/models.py:1806
-#: codenerix_payments/models.py:1830 codenerix_payments/models.py:2355
-#: codenerix_payments/models.py:2383 codenerix_payments/models.py:3132
-#: codenerix_payments/models.py:3167
+#: models.py:797 models.py:866 models.py:932 models.py:1826 models.py:1850
+#: models.py:2420 models.py:2448 models.py:3259 models.py:3294
 msgid "IP"
 msgstr ""
 
-#: codenerix_payments/models.py:802 codenerix_payments/models.py:851
-#: codenerix_payments/views.py:221
+#: models.py:802 models.py:851 views.py:221
 msgid "Feedback"
 msgstr ""
 
-#: codenerix_payments/models.py:849 codenerix_payments/models.py:3154
+#: models.py:849 models.py:3281
 msgid "User"
 msgstr ""
 
-#: codenerix_payments/models.py:852
+#: models.py:852
 msgid "Number"
 msgstr ""
 
-#: codenerix_payments/models.py:860 codenerix_payments/models.py:926
-#: codenerix_payments/models.py:1826 codenerix_payments/models.py:2379
-#: codenerix_payments/models.py:3165
+#: models.py:860 models.py:928 models.py:1846 models.py:2444 models.py:3292
 msgid "Currency"
 msgstr ""
 
-#: codenerix_payments/models.py:868 codenerix_payments/views.py:215
+#: models.py:868 views.py:103 views.py:215
 msgid "Paid"
 msgstr ""
 
-#: codenerix_payments/models.py:905
+#: models.py:907
 msgid "Username"
 msgstr ""
 
-#: codenerix_payments/models.py:910
+#: models.py:912
 msgid "Is paid?"
 msgstr ""
 
-#: codenerix_payments/models.py:912 codenerix_payments/models.py:936
+#: models.py:914 models.py:938 views.py:104 views.py:286 views.py:312
+#: views.py:349
 msgid "Yes"
 msgstr ""
 
-#: codenerix_payments/models.py:912 codenerix_payments/models.py:937
+#: models.py:914 models.py:939 views.py:105 views.py:286 views.py:312
+#: views.py:349
 msgid "No"
 msgstr ""
 
-#: codenerix_payments/models.py:933
+#: models.py:935
 msgid "Approval"
 msgstr ""
 
-#: codenerix_payments/models.py:939
+#: models.py:941
 msgid "Returned"
 msgstr ""
 
-#: codenerix_payments/models.py:990 codenerix_payments/models.py:1384
-#: codenerix_payments/models.py:1914 codenerix_payments/models.py:2566
-#: codenerix_payments/models.py:3023 codenerix_payments/models.py:3329
+#: models.py:994 models.py:1391 models.py:1935 models.py:2647 models.py:3146
+#: models.py:3471
 #, python-brace-format
 msgid "Unknown protocol '{protocol}'"
 msgstr ""
 
-#: codenerix_payments/models.py:1003 codenerix_payments/models.py:1317
+#: models.py:1007 models.py:1324
 #, python-brace-format
 msgid "Unknown platform '{platform}'"
 msgstr ""
 
-#: codenerix_payments/models.py:1049
+#: models.py:1056
 #, python-brace-format
 msgid ""
 "Amount doesn't match to the payment request: stored={stored} - "
 "protocol={protocol}"
 msgstr ""
 
-#: codenerix_payments/models.py:1078
+#: models.py:1085
 #, python-brace-format
 msgid ""
 "Unknown currency for this protocol '{currency}' (available are: EUR, USD, "
 "GBP, JPY, CHF & CAD)"
 msgstr ""
 
-#: codenerix_payments/models.py:1407 codenerix_payments/models.py:1934
-#: codenerix_payments/models.py:2587 codenerix_payments/models.py:3349
+#: models.py:1417 models.py:1957 models.py:2671 models.py:3493
 #, python-brace-format
 msgid ""
 "Wrong environment: this transaction is for '{selfenviron}' environment and "
 "system is set to '{sysenviron}'"
 msgstr ""
 
-#: codenerix_payments/models.py:1422
+#: models.py:1432
 #, python-brace-format
 msgid "Platform '{platform}' not configured in your system"
 msgstr ""
 
-#: codenerix_payments/models.py:1791 codenerix_payments/models.py:1824
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:8
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:3
+#: models.py:1811 models.py:1844
+#: templates/codenerix_payments/confirmation.html:8
+#: templates/codenerix_payments/payreturn.html:3
 msgid "Action"
 msgstr ""
 
-#: codenerix_payments/models.py:1797
+#: models.py:1817
 msgid "Data"
 msgstr ""
 
-#: codenerix_payments/models.py:1823
+#: models.py:1843
 msgid "Created"
 msgstr ""
 
-#: codenerix_payments/models.py:1828 codenerix_payments/models.py:2381
+#: models.py:1848 models.py:2446
 msgid "Request Ref"
 msgstr ""
 
-#: codenerix_payments/models.py:1829 codenerix_payments/models.py:2382
+#: models.py:1849 models.py:2447
 msgid "Ref"
 msgstr ""
 
-#: codenerix_payments/models.py:1868 codenerix_payments/models.py:3064
+#: models.py:1888 models.py:3191
 msgid "Payment already processed"
 msgstr ""
 
-#: codenerix_payments/models.py:1946 codenerix_payments/models.py:2602
+#: models.py:1972 models.py:2687
 msgid "Payment has been cancelled/declined, access denied!"
 msgstr ""
 
-#: codenerix_payments/models.py:2008 codenerix_payments/models.py:2459
+#: models.py:2035 models.py:2527
 #, python-brace-format
 msgid "Total does not match: our={our} paypal={paypal}"
 msgstr ""
 
-#: codenerix_payments/models.py:2026 codenerix_payments/models.py:2480
+#: models.py:2056 models.py:2551
 #, python-brace-format
 msgid "Currency does not math: our={our} paypal={paypal}"
 msgstr ""
 
-#: codenerix_payments/models.py:2042 codenerix_payments/models.py:2495
+#: models.py:2075 models.py:2568
 #, python-brace-format
 msgid "Payer hasn't been VERIFIED yet, it is {payer}"
 msgstr ""
 
-#: codenerix_payments/models.py:2056 codenerix_payments/models.py:2510
+#: models.py:2091 models.py:2586
 #, python-brace-format
 msgid "Wrong Payer ID: our={our} paypal={paypal}"
 msgstr ""
 
-#: codenerix_payments/models.py:2084
+#: models.py:2122
 #, python-brace-format
 msgid ""
 "Payment is not ready for confirmation, status is '{status}' and it should be "
 "'created'"
 msgstr ""
 
-#: codenerix_payments/models.py:2094 codenerix_payments/models.py:2551
+#: models.py:2134 models.py:2630
 msgid "Payment not found!"
 msgstr ""
 
-#: codenerix_payments/models.py:2107
+#: models.py:2150
 msgid "Missing paymentId"
 msgstr ""
 
-#: codenerix_payments/models.py:2109
+#: models.py:2152
 msgid "Missing PayerId"
 msgstr ""
 
-#: codenerix_payments/models.py:2112 codenerix_payments/models.py:2805
-#: codenerix_payments/models.py:3012
+#: models.py:2155 models.py:2904 models.py:3133
 #, python-brace-format
 msgid "Missing information in data: {missing}"
 msgstr ""
 
-#: codenerix_payments/models.py:2136
+#: models.py:2181
 msgid "Payment is not executed, we didn't get yet the confirmation from REDSYS"
 msgstr ""
 
-#: codenerix_payments/models.py:2147 codenerix_payments/models.py:2219
+#: models.py:2193 models.py:2269
 msgid "Payment is already confirmed"
 msgstr ""
 
-#: codenerix_payments/models.py:2163 codenerix_payments/models.py:2234
+#: models.py:2210 models.py:2285
 #, python-brace-format
 msgid "Wrong action: {action}"
 msgstr ""
 
-#: codenerix_payments/models.py:2208
+#: models.py:2257
 msgid "Payment is not executed, we didn't get yet the confirmation from Yeepay"
 msgstr ""
 
-#: codenerix_payments/models.py:2242
+#: models.py:2295
 msgid "Invalid sign"
 msgstr ""
 
-#: codenerix_payments/models.py:2307
+#: models.py:2349
+#, python-format
+msgid "Yeepay cancel error: code=%(code)s message=%(message)s"
+msgstr ""
+
+#: models.py:2369
 msgid "Not signed"
 msgstr ""
 
-#: codenerix_payments/models.py:2542
+#: models.py:2620
 #, python-brace-format
 msgid ""
 "Payment is not ready for executing, status is '{status}' and it should be "
 "'created'"
 msgstr ""
 
-#: codenerix_payments/models.py:2631
+#: models.py:2716
 msgid "Request is empty"
 msgstr ""
 
-#: codenerix_payments/models.py:2700
+#: models.py:2786
 #, python-brace-format
 msgid ""
 "Amount doesn't match to the payment request: our={our} - remote={remote}"
 msgstr ""
 
-#: codenerix_payments/models.py:2721
+#: models.py:2810
 msgid "Missing amount in your confirmation request"
 msgstr ""
 
-#: codenerix_payments/models.py:2747
+#: models.py:2839
 msgid "Missing authorisation code in your confirmation request"
 msgstr ""
 
-#: codenerix_payments/models.py:2759
+#: models.py:2852
 msgid "Missing info in your confirmation request"
 msgstr ""
 
-#: codenerix_payments/models.py:2772
+#: models.py:2866
 #, python-brace-format
 msgid "Invalid signature version: our={our} - remote={remote}"
 msgstr ""
 
-#: codenerix_payments/models.py:2786
+#: models.py:2883
 msgid "Invalid signature version"
 msgstr ""
 
-#: codenerix_payments/models.py:2795
+#: models.py:2894
 msgid "Ds_MerchantParameters has wrong encoding"
 msgstr ""
 
-#: codenerix_payments/models.py:2798
+#: models.py:2897
 msgid "Missing Ds_MerchantParameters"
 msgstr ""
 
-#: codenerix_payments/models.py:2800
+#: models.py:2899
 msgid "Missing Ds_Signature"
 msgstr ""
 
-#: codenerix_payments/models.py:2802
+#: models.py:2901
 msgid "Missing Ds_SignatureVersion"
 msgstr ""
 
-#: codenerix_payments/models.py:2879
+#: models.py:2982
 msgid "Missing {} in your confirmation request"
 msgstr ""
 
-#: codenerix_payments/models.py:2916
+#: models.py:3019
 msgid "orderId invalid"
 msgstr ""
 
-#: codenerix_payments/models.py:2930
+#: models.py:3036
 msgid "merchantNo invalid"
 msgstr ""
 
-#: codenerix_payments/models.py:2941
+#: models.py:3050
 msgid "Status is not 'SUCCESS'"
 msgstr ""
 
-#: codenerix_payments/models.py:2950
+#: models.py:3061
 msgid "Amount invalid"
 msgstr ""
 
-#: codenerix_payments/models.py:2959
+#: models.py:3073
 msgid "uniqueOrderNo empty"
 msgstr ""
 
-#: codenerix_payments/models.py:2980
+#: models.py:3095
 msgid "Data is not JSON"
 msgstr ""
 
-#: codenerix_payments/models.py:2999
+#: models.py:3118
 msgid "Customer id unknown"
 msgstr ""
 
-#: codenerix_payments/models.py:3089 codenerix_payments/models.py:3163
-#: codenerix_payments/views.py:101
+#: models.py:3216 models.py:3290 views.py:101
 msgid "Amount"
 msgstr ""
 
-#: codenerix_payments/models.py:3096
+#: models.py:3223
 msgid "Return Order Number"
 msgstr ""
 
-#: codenerix_payments/models.py:3104
+#: models.py:3231
 msgid "Return Order Reference"
 msgstr ""
 
-#: codenerix_payments/models.py:3156
+#: models.py:3283
 msgid "Payment Ref"
 msgstr ""
 
-#: codenerix_payments/models.py:3157
+#: models.py:3284
 msgid "Order"
 msgstr ""
 
-#: codenerix_payments/models.py:3159
+#: models.py:3286 views.py:109 views.py:110
 msgid "Refund"
 msgstr ""
 
-#: codenerix_payments/models.py:3161
+#: models.py:3288
 msgid "Request Date"
 msgstr ""
 
-#: codenerix_payments/models.py:3162
+#: models.py:3289
 msgid "Answer Date"
 msgstr ""
 
-#: codenerix_payments/models.py:3192
-#, python-brace-format
-msgid " exceeds the payment total ({self.payment_total})"
+#: models.py:3318
+#, python-format
+msgid ""
+"Total amount of returns (%(returned)s) exceeds the payment total (%(total)s)"
 msgstr ""
 
-#: codenerix_payments/models.py:3276
-msgid "Total amount of returns "
+#: models.py:3408
+#, python-format
+msgid ""
+"Total amount of returns (%(after)s) would exceed the payment total "
+"(%(total)s) (already returned: %(returned)s, this return: %(this)s)"
 msgstr ""
 
-#: codenerix_payments/models.py:3310
+#: models.py:3450
 msgid "Return payment not supported for this protocol"
 msgstr ""
 
-#: codenerix_payments/models.py:3361
+#: models.py:3508
 msgid "Payment is not paid, access denied!"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:3
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:1
+#: models.py:3591
+#, python-format
+msgid "Yeepay refund error: code=%(code)s message=%(message)s"
+msgstr ""
+
+#: templates/codenerix_payments/confirmation.html:3
+#: templates/codenerix_payments/payreturn.html:1
 msgid "PAYMENT REFUND"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:5
+#: templates/codenerix_payments/confirmation.html:5
 msgid "PAYMENT CONFIRMATION"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:11
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:6
+#: templates/codenerix_payments/confirmation.html:11
+#: templates/codenerix_payments/payreturn.html:6
 msgid "Error explained"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:13
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:8
+#: templates/codenerix_payments/confirmation.html:13
+#: templates/codenerix_payments/payreturn.html:8
 msgid "Requested"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:17
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:40
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:14
+#: templates/codenerix_payments/confirmation.html:17
+#: templates/codenerix_payments/confirmation.html:40
+#: templates/codenerix_payments/payreturn.html:14
 msgid "Status"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:21
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:22
+#: templates/codenerix_payments/confirmation.html:22
 msgid "All"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:24
+#: templates/codenerix_payments/confirmation.html:24
 msgid "Partial"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:26
+#: templates/codenerix_payments/confirmation.html:26
 msgid "None"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:28
+#: templates/codenerix_payments/confirmation.html:28
 msgid "ERROR"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:31
+#: templates/codenerix_payments/confirmation.html:31
 msgid "refunded"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:31
+#: templates/codenerix_payments/confirmation.html:31
 msgid "total"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:36
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:10
+#: templates/codenerix_payments/confirmation.html:36
+#: templates/codenerix_payments/payreturn.html:10
 msgid "Answered"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:45
+#: templates/codenerix_payments/confirmation.html:45
 msgid "PAID"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/confirmation.html:47
+#: templates/codenerix_payments/confirmation.html:47
 msgid "NOT PAID"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:19
+#: templates/codenerix_payments/payreturn.html:19
 msgid "REFUNDED"
 msgstr ""
 
-#: codenerix_payments/templates/codenerix_payments/payreturn.html:21
+#: templates/codenerix_payments/payreturn.html:21
 msgid "NOT REFUNDED"
 msgstr ""
 
-#: codenerix_payments/views.py:99
+#: views.py:99
 msgid "Refunding payment request"
 msgstr ""
 
-#: codenerix_payments/views.py:100
+#: views.py:100
 msgid "Maximum refundable amount"
 msgstr ""
 
-#: codenerix_payments/views.py:119 codenerix_payments/views.py:289
-#: codenerix_payments/views.py:315 codenerix_payments/views.py:352
+#: views.py:102
+msgid "Pay"
+msgstr ""
+
+#: views.py:106
+msgid "Close"
+msgstr ""
+
+#: views.py:111
+msgid "Partially Refunded"
+msgstr ""
+
+#: views.py:112
+msgid "Partial Refund"
+msgstr ""
+
+#: views.py:113
+msgid "Refunded"
+msgstr ""
+
+#: views.py:119 views.py:289 views.py:315 views.py:352
 msgid "Payments"
 msgstr ""
 
-#: codenerix_payments/views.py:119
+#: views.py:119
 msgid "Payment Request"
 msgstr ""
 
-#: codenerix_payments/views.py:195 codenerix_payments/views.py:296
-#: codenerix_payments/views.py:323 codenerix_payments/views.py:360
+#: views.py:195 views.py:296 views.py:323 views.py:360
 msgid "Information"
 msgstr ""
 
-#: codenerix_payments/views.py:206 codenerix_payments/views.py:297
-#: codenerix_payments/views.py:329 codenerix_payments/views.py:368
+#: views.py:206 views.py:297 views.py:329 views.py:368
 msgid "Process"
 msgstr ""
 
-#: codenerix_payments/views.py:289
+#: views.py:289
 msgid "Payment Confirmation"
 msgstr ""
 
-#: codenerix_payments/views.py:298 codenerix_payments/views.py:375
+#: views.py:298 views.py:375
 msgid "Result"
 msgstr ""
 
-#: codenerix_payments/views.py:315
+#: views.py:315
 msgid "Payment Answers"
 msgstr ""
 
-#: codenerix_payments/views.py:352
+#: views.py:352
 msgid "Payment Return"
 msgstr ""
 
-#: codenerix_payments/views.py:588
+#: views.py:592
 msgid "User not authenticated"
 msgstr ""
