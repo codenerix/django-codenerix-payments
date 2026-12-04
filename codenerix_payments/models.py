@@ -51,6 +51,7 @@ from django.db.models import Q
 from django.urls import resolve, reverse
 from django.urls.exceptions import NoReverseMatch
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.utils.encoding import smart_str
 from django.utils.translation import gettext_lazy as _
 from yop_python_sdk.client.yop_client_config import YopClientConfig
@@ -2758,8 +2759,9 @@ class PaymentAnswer(CodenerixModel):
                             recode=True,
                         )
 
-                        # Verify signature
-                        if signature == signature_internal:
+                        # Verify signature (constant time; Django's takes
+                        # any str, hmac.compare_digest refuses non-ASCII)
+                        if constant_time_compare(signature, signature_internal):
                             # In this point we have a confirmation request
                             # from the redsys with data in it, example:
                             # {"Ds_Date":"23\/08\/2016","Ds_Hour":"17:52","Ds_SecurePayment":"1","Ds_Card_Number":"454881******0004","Ds_Card_Country":"724","Ds_Amount":"1200","Ds_Currency":"978","Ds_Order":"00000015","Ds_MerchantCode":"999008881","Ds_Terminal":"001","Ds_Response":"0000","Ds_MerchantData":"","Ds_TransactionType":"0","Ds_ConsumerLanguage":"1","Ds_AuthorisationCode":"629178"} # noqa: E501

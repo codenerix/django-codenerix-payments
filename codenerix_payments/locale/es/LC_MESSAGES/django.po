@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:52+0000\n"
+"POT-Creation-Date: 2026-12-04 12:53+0000\n"
 "PO-Revision-Date: 2026-12-04 09:30+0100\n"
 "Last-Translator:   <juanmi@juanmitaboada.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,197 +23,197 @@ msgstr ""
 msgid "Details"
 msgstr "Detalles"
 
-#: models.py:84
+#: models.py:85
 msgid "Paypal"
 msgstr "Paypal"
 
-#: models.py:85
+#: models.py:86
 msgid "Redsys"
 msgstr "Redsys"
 
-#: models.py:86
+#: models.py:87
 msgid "Redsys XML"
 msgstr "Redsys XML"
 
-#: models.py:87
+#: models.py:88
 msgid "Yeepay"
 msgstr "Yeepay"
 
-#: models.py:91
+#: models.py:92
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: models.py:92 views.py:107
+#: models.py:93 views.py:107
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: models.py:483
+#: models.py:484
 #, python-brace-format
 msgid "UNKNOWN CODE {code}"
 msgstr "CÓDIGO DESCONOCIDO {code}"
 
-#: models.py:620
+#: models.py:621
 #, python-brace-format
 msgid "未知的错误代码 {code}"
 msgstr "CÓDIGO DESCONOCIDO {code}"
 
-#: models.py:629 models.py:665
+#: models.py:630 models.py:666
 msgid "Name"
 msgstr "Nombre"
 
-#: models.py:636 models.py:668
+#: models.py:637 models.py:669
 msgid "Symbol"
 msgstr "Símbolo"
 
-#: models.py:643
+#: models.py:644
 msgid "ISO 4217 Code"
 msgstr "Código ISO 4217"
 
-#: models.py:650 models.py:667
+#: models.py:651 models.py:668
 msgid "Price"
 msgstr "Precio"
 
-#: models.py:666
+#: models.py:667
 msgid "ISO4217"
 msgstr "ISO4217"
 
-#: models.py:699 models.py:854 models.py:1844 models.py:2442 models.py:3324
+#: models.py:700 models.py:855 models.py:1845 models.py:2443 models.py:3326
 msgid "Locator"
 msgstr "Localizador"
 
-#: models.py:706 models.py:1808 models.py:2395
+#: models.py:707 models.py:1809 models.py:2396
 msgid "Reference"
 msgstr "Referencia"
 
-#: models.py:713 models.py:921 models.py:1845 models.py:2443
+#: models.py:714 models.py:922 models.py:1846 models.py:2444
 msgid "Order Number"
 msgstr "Número de pedido"
 
-#: models.py:721 models.py:926 models.py:1846 models.py:2444
+#: models.py:722 models.py:927 models.py:1847 models.py:2445
 msgid "Order Reference"
 msgstr "Referencia de pedido"
 
-#: models.py:727
+#: models.py:728
 msgid "Reverse"
 msgstr "Reverso"
 
-#: models.py:741 models.py:860
+#: models.py:742 models.py:861
 msgid "Platform"
 msgstr "Plataforma"
 
-#: models.py:747 models.py:861
+#: models.py:748 models.py:862
 msgid "Protocol"
 msgstr "Protocolo"
 
-#: models.py:754
+#: models.py:755
 msgid "Real"
 msgstr "Real"
 
-#: models.py:760 models.py:868 models.py:1823 models.py:1851 models.py:2402
-#: models.py:2449 models.py:3279 models.py:3335
+#: models.py:761 models.py:869 models.py:1824 models.py:1852 models.py:2403
+#: models.py:2450 models.py:3281 models.py:3337
 #: templates/codenerix_payments/confirmation.html:9
 #: templates/codenerix_payments/payreturn.html:4 views.py:114
 msgid "Error"
 msgstr "Error"
 
-#: models.py:765 models.py:1828 models.py:2407 models.py:3284 views.py:115
+#: models.py:766 models.py:1829 models.py:2408 models.py:3286 views.py:115
 msgid "Error Text"
 msgstr "Texto del error"
 
-#: models.py:767 models.py:944 views.py:108
+#: models.py:768 models.py:945 views.py:108
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: models.py:773 models.py:862 models.py:930 models.py:1849 models.py:2447
-#: models.py:3333
+#: models.py:774 models.py:863 models.py:931 models.py:1850 models.py:2448
+#: models.py:3335
 msgid "Total"
 msgstr "Total"
 
-#: models.py:780 models.py:869 views.py:220
+#: models.py:781 models.py:870 views.py:220
 msgid "Notes"
 msgstr "Notas"
 
-#: models.py:786 models.py:858 models.py:2409 models.py:3286 views.py:218
+#: models.py:787 models.py:859 models.py:2410 models.py:3288 views.py:218
 #: views.py:334
 msgid "Request"
 msgstr "Solicitud"
 
-#: models.py:787 models.py:859 models.py:2410 models.py:3287 views.py:219
+#: models.py:788 models.py:860 models.py:2411 models.py:3289 views.py:219
 #: views.py:335
 msgid "Answer"
 msgstr "Respuesta"
 
-#: models.py:789 models.py:2412 models.py:2445 models.py:3289
+#: models.py:790 models.py:2413 models.py:2446 models.py:3291
 msgid "Request date"
 msgstr "Fecha de solicitud"
 
-#: models.py:795 models.py:2418 models.py:2446 models.py:3295
+#: models.py:796 models.py:2419 models.py:2447 models.py:3297
 msgid "Answer date"
 msgstr "Fecha de respuesta"
 
-#: models.py:801 models.py:870 models.py:936 models.py:1830 models.py:1854
-#: models.py:2424 models.py:2452 models.py:3301 models.py:3336
+#: models.py:802 models.py:871 models.py:937 models.py:1831 models.py:1855
+#: models.py:2425 models.py:2453 models.py:3303 models.py:3338
 msgid "IP"
 msgstr "IP"
 
-#: models.py:806 models.py:855 views.py:221
+#: models.py:807 models.py:856 views.py:221
 msgid "Feedback"
 msgstr "Feedback"
 
-#: models.py:853 models.py:3323
+#: models.py:854 models.py:3325
 msgid "User"
 msgstr "Usuario"
 
-#: models.py:856
+#: models.py:857
 msgid "Number"
 msgstr "Número"
 
-#: models.py:864 models.py:932 models.py:1850 models.py:2448 models.py:3334
+#: models.py:865 models.py:933 models.py:1851 models.py:2449 models.py:3336
 msgid "Currency"
 msgstr "Moneda"
 
-#: models.py:872 views.py:103 views.py:215
+#: models.py:873 views.py:103 views.py:215
 msgid "Paid"
 msgstr "Pagado"
 
-#: models.py:911
+#: models.py:912
 msgid "Username"
 msgstr "Usuario"
 
-#: models.py:916
+#: models.py:917
 msgid "Is paid?"
 msgstr "¿Está pagado?"
 
-#: models.py:918 models.py:942 views.py:104 views.py:286 views.py:312
+#: models.py:919 models.py:943 views.py:104 views.py:286 views.py:312
 #: views.py:349
 msgid "Yes"
 msgstr "Sí"
 
-#: models.py:918 models.py:943 views.py:105 views.py:286 views.py:312
+#: models.py:919 models.py:944 views.py:105 views.py:286 views.py:312
 #: views.py:349
 msgid "No"
 msgstr "No"
 
-#: models.py:939
+#: models.py:940
 msgid "Approval"
 msgstr "Aprobación"
 
-#: models.py:945
+#: models.py:946
 msgid "Returned"
 msgstr "Devuelto"
 
-#: models.py:998 models.py:1395 models.py:1939 models.py:2651 models.py:3188
-#: models.py:3513
+#: models.py:999 models.py:1396 models.py:1940 models.py:2652 models.py:3190
+#: models.py:3515
 #, python-brace-format
 msgid "Unknown protocol '{protocol}'"
 msgstr "El protocolo '{protocol}' es desconocido"
 
-#: models.py:1011 models.py:1328
+#: models.py:1012 models.py:1329
 #, python-brace-format
 msgid "Unknown platform '{platform}'"
 msgstr "La plataforma '{platform}' es desconocida"
 
-#: models.py:1060
+#: models.py:1061
 #, python-brace-format
 msgid ""
 "Amount doesn't match to the payment request: stored={stored} - "
@@ -222,7 +222,7 @@ msgstr ""
 "La cantidad no coincide con la solicitud de pago: almacenado={stored} - "
 "protocolo={protocol}"
 
-#: models.py:1089
+#: models.py:1090
 #, python-brace-format
 msgid ""
 "Unknown currency for this protocol '{currency}' (available are: EUR, USD, "
@@ -231,7 +231,7 @@ msgstr ""
 "Moneda desconocida para este protocolo '{currency}' (disponibles: EUR, USD, "
 "GBP, JPY, CHF y CAD)"
 
-#: models.py:1421 models.py:1961 models.py:2675 models.py:3535
+#: models.py:1422 models.py:1962 models.py:2676 models.py:3537
 #, python-brace-format
 msgid ""
 "Wrong environment: this transaction is for '{selfenviron}' environment and "
@@ -240,62 +240,62 @@ msgstr ""
 "Entorno incorrecto: esta transacción es para el entorno '{selfenviron}' y el "
 "sistema está configurado en '{sysenviron}'"
 
-#: models.py:1436
+#: models.py:1437
 #, python-brace-format
 msgid "Platform '{platform}' not configured in your system"
 msgstr "La plataforma '{platform}' no está configurada en tu sistema"
 
-#: models.py:1815 models.py:1848
+#: models.py:1816 models.py:1849
 #: templates/codenerix_payments/confirmation.html:8
 #: templates/codenerix_payments/payreturn.html:3
 msgid "Action"
 msgstr "Acción"
 
-#: models.py:1821
+#: models.py:1822
 msgid "Data"
 msgstr "Dato"
 
-#: models.py:1847
+#: models.py:1848
 msgid "Created"
 msgstr "Creado"
 
-#: models.py:1852 models.py:2450
+#: models.py:1853 models.py:2451
 msgid "Request Ref"
 msgstr "Referencia de solicitud"
 
-#: models.py:1853 models.py:2451
+#: models.py:1854 models.py:2452
 msgid "Ref"
 msgstr "Ref"
 
-#: models.py:1892 models.py:3233
+#: models.py:1893 models.py:3235
 msgid "Payment already processed"
 msgstr "Pago ya procesado"
 
-#: models.py:1976 models.py:2691
+#: models.py:1977 models.py:2692
 msgid "Payment has been cancelled/declined, access denied!"
 msgstr "El pago ha sido cancelado o denegado, ¡acceso denegado!"
 
-#: models.py:2039 models.py:2531
+#: models.py:2040 models.py:2532
 #, python-brace-format
 msgid "Total does not match: our={our} paypal={paypal}"
 msgstr "El total no coincide: our= {our} paypal = {paypal}"
 
-#: models.py:2060 models.py:2555
+#: models.py:2061 models.py:2556
 #, python-brace-format
 msgid "Currency does not math: our={our} paypal={paypal}"
 msgstr "La moneda no coincide: our= {our} paypal = {paypal}"
 
-#: models.py:2079 models.py:2572
+#: models.py:2080 models.py:2573
 #, python-brace-format
 msgid "Payer hasn't been VERIFIED yet, it is {payer}"
 msgstr "El pagador '{payer}' no ha sido VERIFICADO"
 
-#: models.py:2095 models.py:2590
+#: models.py:2096 models.py:2591
 #, python-brace-format
 msgid "Wrong Payer ID: our={our} paypal={paypal}"
 msgstr "Payer ID incorrecto: our= {our} paypal = {paypal}"
 
-#: models.py:2126
+#: models.py:2127
 #, python-brace-format
 msgid ""
 "Payment is not ready for confirmation, status is '{status}' and it should be "
@@ -304,56 +304,56 @@ msgstr ""
 "El pago no está listo para confirmación, el estado es '{status}' y debería "
 "ser 'created'"
 
-#: models.py:2138 models.py:2634
+#: models.py:2139 models.py:2635
 msgid "Payment not found!"
 msgstr "¡Pago no encontrado!"
 
-#: models.py:2154
+#: models.py:2155
 msgid "Missing paymentId"
 msgstr "Falta el ID del pago"
 
-#: models.py:2156
+#: models.py:2157
 msgid "Missing PayerId"
 msgstr "Falta el ID del pagador"
 
-#: models.py:2159 models.py:2946 models.py:3175
+#: models.py:2160 models.py:2948 models.py:3177
 #, python-brace-format
 msgid "Missing information in data: {missing}"
 msgstr "Falta información en los datos: {missing}"
 
-#: models.py:2185
+#: models.py:2186
 msgid "Payment is not executed, we didn't get yet the confirmation from REDSYS"
 msgstr ""
 "El pago no se ha ejecutado, aún no hemos recibido la confirmación de REDSYS"
 
-#: models.py:2197 models.py:2273
+#: models.py:2198 models.py:2274
 msgid "Payment is already confirmed"
 msgstr "El pago ya está confirmado"
 
-#: models.py:2214 models.py:2289
+#: models.py:2215 models.py:2290
 #, python-brace-format
 msgid "Wrong action: {action}"
 msgstr "Acción incorrecta: {action}"
 
-#: models.py:2261
+#: models.py:2262
 msgid "Payment is not executed, we didn't get yet the confirmation from Yeepay"
 msgstr ""
 "El pago no se ha ejecutado, aún no hemos recibido la confirmación de Yeepay"
 
-#: models.py:2299
+#: models.py:2300
 msgid "Invalid sign"
 msgstr "Firma incorrecta"
 
-#: models.py:2353
+#: models.py:2354
 #, python-format
 msgid "Yeepay cancel error: code=%(code)s message=%(message)s"
 msgstr "Error de cancelación de Yeepay: código=%(code)s mensaje=%(message)s"
 
-#: models.py:2373
+#: models.py:2374
 msgid "Not signed"
 msgstr "No firmado"
 
-#: models.py:2624
+#: models.py:2625
 #, python-brace-format
 msgid ""
 "Payment is not ready for executing, status is '{status}' and it should be "
@@ -362,127 +362,127 @@ msgstr ""
 "El pago no está listo para ejecutarse, el estado es '{status}' y debería ser "
 "'created'"
 
-#: models.py:2720
+#: models.py:2721
 msgid "Request is empty"
 msgstr "Solicitud vacía"
 
-#: models.py:2782
+#: models.py:2784
 msgid "Order doesn't match the payment request"
 msgstr "El pedido no coincide con la solicitud de pago"
 
-#: models.py:2799
+#: models.py:2801
 msgid "Missing or invalid response code in your confirmation request"
 msgstr ""
 "Falta el código de respuesta o no es válido en su solicitud de confirmación"
 
-#: models.py:2836
+#: models.py:2838
 #, python-brace-format
 msgid ""
 "Amount doesn't match to the payment request: our={our} - remote={remote}"
 msgstr ""
 "El importe no coincide con la solicitud de pago: our={our} - remote={remote}"
 
-#: models.py:2860
+#: models.py:2862
 msgid "Missing amount in your confirmation request"
 msgstr "Falta el importe en su solicitud de confirmación"
 
-#: models.py:2889
+#: models.py:2891
 msgid "Missing authorisation code in your confirmation request"
 msgstr "Falta el código de autorización en su solicitud de confirmación"
 
-#: models.py:2902
+#: models.py:2904
 msgid "Missing info in your confirmation request"
 msgstr "Falta información en tu solicitud de confirmación"
 
-#: models.py:2916
+#: models.py:2918
 msgid "Invalid signature"
 msgstr "Firma no válida"
 
-#: models.py:2925
+#: models.py:2927
 msgid "Invalid signature version"
 msgstr "Versión de firma no válida"
 
-#: models.py:2936
+#: models.py:2938
 msgid "Ds_MerchantParameters has wrong encoding"
 msgstr "Ds_MerchantParameters tiene una codificación incorrecta"
 
-#: models.py:2939
+#: models.py:2941
 msgid "Missing Ds_MerchantParameters"
 msgstr "Falta Ds_MerchantParameters"
 
-#: models.py:2941
+#: models.py:2943
 msgid "Missing Ds_Signature"
 msgstr "Falta Ds_Signature"
 
-#: models.py:2943
+#: models.py:2945
 msgid "Missing Ds_SignatureVersion"
 msgstr "Falta Ds_SignatureVersion"
 
-#: models.py:3024
+#: models.py:3026
 msgid "Missing {} in your confirmation request"
 msgstr "Falta {} en su solicitud de confirmación"
 
-#: models.py:3061
+#: models.py:3063
 msgid "orderId invalid"
 msgstr "orderId inválido"
 
-#: models.py:3078
+#: models.py:3080
 msgid "merchantNo invalid"
 msgstr "merchantNo inválido"
 
-#: models.py:3092
+#: models.py:3094
 msgid "Status is not 'SUCCESS'"
 msgstr "Estado no es 'SUCCESS'"
 
-#: models.py:3103
+#: models.py:3105
 msgid "Amount invalid"
 msgstr "Importe incorrecto"
 
-#: models.py:3115
+#: models.py:3117
 msgid "uniqueOrderNo empty"
 msgstr "uniqueOrderNo vacío"
 
-#: models.py:3137
+#: models.py:3139
 msgid "Data is not JSON"
 msgstr "No son datos JSON"
 
-#: models.py:3160
+#: models.py:3162
 msgid "Customer id unknown"
 msgstr "Código de cliente desconocido"
 
-#: models.py:3258 models.py:3332 views.py:101
+#: models.py:3260 models.py:3334 views.py:101
 msgid "Amount"
 msgstr "Importe"
 
-#: models.py:3265
+#: models.py:3267
 msgid "Return Order Number"
 msgstr "Número de pedido de devolución"
 
-#: models.py:3273
+#: models.py:3275
 msgid "Return Order Reference"
 msgstr "Referencia de pedido de devolución"
 
-#: models.py:3325
+#: models.py:3327
 msgid "Payment Ref"
 msgstr "Ref. del pago"
 
-#: models.py:3326
+#: models.py:3328
 msgid "Order"
 msgstr "Pedido"
 
-#: models.py:3328 views.py:109 views.py:110
+#: models.py:3330 views.py:109 views.py:110
 msgid "Refund"
 msgstr "Devolución"
 
-#: models.py:3330
+#: models.py:3332
 msgid "Request Date"
 msgstr "Fecha de solicitud"
 
-#: models.py:3331
+#: models.py:3333
 msgid "Answer Date"
 msgstr "Fecha de respuesta"
 
-#: models.py:3360
+#: models.py:3362
 #, python-format
 msgid ""
 "Total amount of returns (%(returned)s) exceeds the payment total (%(total)s)"
@@ -490,7 +490,7 @@ msgstr ""
 "El total de las devoluciones (%(returned)s) supera el total del pago "
 "(%(total)s)"
 
-#: models.py:3450
+#: models.py:3452
 #, python-format
 msgid ""
 "Total amount of returns (%(after)s) would exceed the payment total "
@@ -499,15 +499,15 @@ msgstr ""
 "El total de las devoluciones (%(after)s) superaría el total del pago "
 "(%(total)s) (ya devuelto: %(returned)s, esta devolución: %(this)s)"
 
-#: models.py:3492
+#: models.py:3494
 msgid "Return payment not supported for this protocol"
 msgstr "Este protocolo no admite devoluciones"
 
-#: models.py:3550
+#: models.py:3552
 msgid "Payment is not paid, access denied!"
 msgstr "El pago no está pagado, ¡acceso denegado!"
 
-#: models.py:3633
+#: models.py:3635
 #, python-format
 msgid "Yeepay refund error: code=%(code)s message=%(message)s"
 msgstr "Error de devolución de Yeepay: código=%(code)s mensaje=%(message)s"

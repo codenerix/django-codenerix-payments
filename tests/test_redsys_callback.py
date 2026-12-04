@@ -4,12 +4,15 @@ with an authorised response, pays it; a wrong signature learns nothing."""
 import base64
 import json
 import logging
+from unittest import mock
 
 import pytest
 from django.conf import settings
 from django.test import Client
 from django.urls import reverse
+from django.utils.crypto import constant_time_compare
 
+from codenerix_payments import models
 from codenerix_payments.models import PaymentAnswer, PaymentRequest, redsys_signature
 
 ABSENT = object()
@@ -177,4 +180,18 @@ def test_authorised_without_authorisation_code(pr) -> None:
     answer = _notify(pr, Ds_AuthorisationCode=ABSENT)
     assert answer["json"]["error"] == 3
     assert answer["json"]["errortxt"] == "Missing authorisation code in your confirmation request"
+    assert not _paid(pr)
+
+
+def test_signature_is_compared_in_constant_time(pr) -> None:
+    params = _params(pr)
+    expected = _sign(pr, params)
+    with mock.patch.object(models, "constant_time_compare", wraps=constant_time_compare) as compare:
+        assert _post(pr, params, expected)["json"] == {"result": "OK"}
+    compare.assert_called_once_with(expected, expected)
+
+
+def test_non_ascii_signature_is_a_wrong_signature(pr) -> None:
+    answer = _post(pr, _params(pr), chr(0xF1) + _sign(pr, _params(pr))[1:])
+    assert answer["json"]["error"] == 9
     assert not _paid(pr)
