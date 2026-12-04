@@ -465,8 +465,10 @@ class PaymentAction(View):
                         # 'confirm' or 'cancel'
                         answer["error"] = "P004"
                         logger.error(
-                            f"P004: Unknown action '{action}' for "
-                            f"PaymentRequest with locator '{locator}'.",
+                            "P004: Unknown action %r for "
+                            "PaymentRequest with locator %r.",
+                            action,
+                            locator,
                         )
 
                 # --- REDSYS / REDSYSXML ---
@@ -518,8 +520,10 @@ class PaymentAction(View):
                         # allowed 'success', 'confirm' or 'cancel'
                         answer["error"] = "P003"
                         logger.error(
-                            f"P003: Unknown action '{action}' for "
-                            f"PaymentRequest with locator '{locator}'.",
+                            "P003: Unknown action %r for "
+                            "PaymentRequest with locator %r.",
+                            action,
+                            locator,
                         )
 
                 # --- YEEPAY ---
@@ -587,8 +591,9 @@ class PaymentAction(View):
                             answer["error"] = "P006"
                             answer["errortxt"] = _("User not authenticated")
                             logger.error(
-                                f"P006: User not authenticated"
-                                f"PaymentRequest with locator '{locator}'.",
+                                "P006: User not authenticated"
+                                "PaymentRequest with locator %r.",
+                                locator,
                             )
 
                         # The return URL is different for refunds
@@ -618,16 +623,20 @@ class PaymentAction(View):
                         # 'success', 'confirm' or 'cancel')
                         answer["error"] = "P005"
                         logger.error(
-                            f"P005: Unknown action '{action}' for "
-                            f"PaymentRequest with locator '{locator}'.",
+                            "P005: Unknown action %r for "
+                            "PaymentRequest with locator %r.",
+                            action,
+                            locator,
                         )
 
                 # --- Unknown protocol ---
                 else:
                     answer["error"] = "P002"  # ERROR: Unknown protocol
                     logger.error(
-                        f"P002: Unknown protocol '{pr.protocol}' for "
-                        f"PaymentRequest with locator '{locator}'.",
+                        "P002: Unknown protocol '%s' for "
+                        "PaymentRequest with locator %r.",
+                        pr.protocol,
+                        locator,
                     )
 
             else:
@@ -635,7 +644,8 @@ class PaymentAction(View):
                 answer["error"] = "P001"
                 logger.error(
                     "P001: "
-                    f"PaymentRequest with locator '{locator}' not found.",
+                    "PaymentRequest with locator %r not found.",
+                    locator,
                 )
 
             # Return using JSON or normal redirect

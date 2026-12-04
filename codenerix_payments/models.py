@@ -894,8 +894,10 @@ class PaymentRequest(CodenerixModel):
                 return Q(paymentreturns__error=False)
             else:
                 logger.error(
-                    f"PR: Unknown kindpaidfilter '{kindfilter}' for "
-                    f"payment request {self.locator}.",
+                    "PR: Unknown kindpaidfilter '%s' for "
+                    "payment request %s.",
+                    kindfilter,
+                    self.locator,
                 )
                 raise OSError("Kind of paid filter not programmed!")
 
@@ -961,7 +963,9 @@ class PaymentRequest(CodenerixModel):
             apr = {"error": str(e)}
             logger.error(
                 "PR: Error getting approval for "
-                f"payment request {self.locator}: {e}",
+                "payment request %s: %r",
+                self.locator,
+                e,
             )
         return apr
 
@@ -980,10 +984,10 @@ class PaymentRequest(CodenerixModel):
                     approval = self.__get_approval_yeepay(meta, config)
                 else:
                     logger.error(
-                        "PR01: Unknown protocol '{protocol}' for "
-                        f"payment request {self.locator}.".format(
-                            protocol=self.protocol,
-                        ),
+                        "PR01: Unknown protocol '%s' for "
+                        "payment request %s.",
+                        self.protocol,
+                        self.locator,
                     )
                     raise PaymentError(
                         1,
@@ -993,10 +997,10 @@ class PaymentRequest(CodenerixModel):
                     )
             else:
                 logger.error(
-                    "PR02: Unknown platform '{platform}' for "
-                    f"payment request {self.locator}.".format(
-                        platform=self.platform,
-                    ),
+                    "PR02: Unknown platform '%s' for "
+                    "payment request %s.",
+                    self.platform,
+                    self.locator,
                 )
                 raise PaymentError(
                     2,
@@ -1040,8 +1044,11 @@ class PaymentRequest(CodenerixModel):
         if float(amount) / 100 != self.total:
             logger.error(
                 "PR11: Amount doesn't match to the payment request: "
-                f"stored={self.total} - protocol={float(amount) / 100} "
-                f"for payment request {self.locator}.",
+                "stored=%s - protocol=%s "
+                "for payment request %s.",
+                self.total,
+                float(amount) / 100,
+                self.locator,
             )
             raise PaymentError(
                 11,
@@ -1066,11 +1073,11 @@ class PaymentRequest(CodenerixModel):
             curcode = "124"
         else:
             logger.error(
-                "PR01: Unknown currency for this protocol '{currency}' "
-                f"(available are: EUR, USD, GBP, JPY, CHF & CAD) "
-                f"for payment request {self.locator}.".format(
-                    currency=curcode,
-                ),
+                "PR01: Unknown currency for this protocol '%s' "
+                "(available are: EUR, USD, GBP, JPY, CHF & CAD) "
+                "for payment request %s.",
+                curcode,
+                self.locator,
             )
             raise PaymentError(
                 1,
@@ -1307,10 +1314,10 @@ class PaymentRequest(CodenerixModel):
                     self.protocol = key
             if self.protocol is None:
                 logger.error(
-                    "PR08: Unknown protocol '{protocol}' for "
-                    f"payment request {self.locator}.".format(
-                        protocol=protocol,
-                    ),
+                    "PR08: Unknown protocol '%s' for "
+                    "payment request %s.",
+                    protocol,
+                    self.locator,
                 )
                 raise PaymentError(
                     8,
@@ -1374,10 +1381,10 @@ class PaymentRequest(CodenerixModel):
                     else:
                         # Unknown protocol selected
                         logger.error(
-                            "PR01: Unknown protocol '{protocol}' for "
-                            f"payment request {self.locator}.".format(
-                                protocol=self.protocol,
-                            ),
+                            "PR01: Unknown protocol '%s' for "
+                            "payment request %s.",
+                            self.protocol,
+                            self.locator,
                         )
                         raise PaymentError(
                             1,
@@ -1397,9 +1404,12 @@ class PaymentRequest(CodenerixModel):
                         envself = "TEST"
                     logger.error(
                         "PR02: Wrong environment for payment request "
-                        f"{self.locator}: this transaction is for "
-                        f"'{envself}' environment and system is set to "
-                        f"'{envsys}'",
+                        "%s: this transaction is for "
+                        "'%s' environment and system is set to "
+                        "'%s'",
+                        self.locator,
+                        envself,
+                        envsys,
                     )
                     raise PaymentError(
                         2,
@@ -1411,10 +1421,10 @@ class PaymentRequest(CodenerixModel):
                     )
             else:
                 logger.error(
-                    "PR08: Platform '{platform}' not configured "
-                    f"for payment request {self.locator}.".format(
-                        platform=self.platform,
-                    ),
+                    "PR08: Platform '%s' not configured "
+                    "for payment request %s.",
+                    self.platform,
+                    self.locator,
                 )
                 raise PaymentError(
                     8,
@@ -1501,7 +1511,9 @@ class PaymentRequest(CodenerixModel):
             payment.error = str(e)
             logger.error(
                 "PR: Unauthorized access to Paypal API for "
-                f"payment request {self.locator}: {e}",
+                "payment request %s: %r",
+                self.locator,
+                e,
             )
 
         # Check result
@@ -1577,7 +1589,9 @@ class PaymentRequest(CodenerixModel):
             error = str(e)
             logger.error(
                 "PR: Error creating Yeepay payment for "
-                f"payment request {self.locator}: {error}",
+                "payment request %s: %r",
+                self.locator,
+                error,
             )
 
         # Check answer
@@ -1639,7 +1653,9 @@ class PaymentRequest(CodenerixModel):
                 # Stop silently
                 print(f"{now} -     > EXCEPTION -> {str(e)}\n")
                 logger.error(
-                    f"PR: Error resolving reverse URL '{rev}': {str(e)}",
+                    "PR: Error resolving reverse URL '%s': %r",
+                    rev,
+                    str(e),
                 )
                 return
 
@@ -1728,7 +1744,8 @@ class PaymentRequest(CodenerixModel):
                         else:
                             print(f"payment_exception() not handled by {cl}")
                             logger.error(
-                                f"PR: payment_exception() not handled by {cl}",
+                                "PR: payment_exception() not handled by %s",
+                                cl,
                             )
                     else:
                         # If we have a function
@@ -1765,7 +1782,10 @@ class PaymentRequest(CodenerixModel):
                         except Exception:
                             F.write(f"{now} -     > EXCEPTION -> ???\n")
                     print(f"{now} -     > EXCEPTION -> {error}\n")
-                    logger.error(f"PR: Error in notify function: {error}")
+                    logger.error(
+                        "PR: Error in notify function: %r",
+                        error,
+                    )
 
 
 class PaymentConfirmation(CodenerixModel):
@@ -1872,8 +1892,9 @@ class PaymentConfirmation(CodenerixModel):
                     )
                     self.save()
                     logger.error(
-                        f"PC07: Payment {pr.locator} already processed, "
+                        "PC07: Payment %s already processed, "
                         "action not allowed",
+                        pr.locator,
                     )
                     raise PaymentError(*error)
 
@@ -1916,8 +1937,10 @@ class PaymentConfirmation(CodenerixModel):
                         ),
                     )
                     logger.error(
-                        f"PC01: Unknown protocol '{pr.protocol}' "
-                        f"for payment {pr.locator}",
+                        "PC01: Unknown protocol '%s' "
+                        "for payment %s",
+                        pr.protocol,
+                        pr.locator,
                     )
             else:
                 if meta.get("real", False):
@@ -1937,8 +1960,11 @@ class PaymentConfirmation(CodenerixModel):
                     ).format(selfenviron=envself, sysenviron=envsys),
                 )
                 logger.error(
-                    f"PC02: Wrong environment for payment {pr.locator}: "
-                    f"self={envself} - system={envsys}",
+                    "PC02: Wrong environment for payment %s: "
+                    "self=%s - system=%s",
+                    pr.locator,
+                    envself,
+                    envsys,
                 )
         else:
             error = (
@@ -1946,8 +1972,9 @@ class PaymentConfirmation(CodenerixModel):
                 _("Payment has been cancelled/declined, access denied!"),
             )
             logger.error(
-                f"PC04: Payment {pr.locator} has been cancelled, "
+                "PC04: Payment %s has been cancelled, "
                 "action not allowed",
+                pr.locator,
             )
 
         # If there was some error, save and launch it!
@@ -2013,9 +2040,12 @@ class PaymentConfirmation(CodenerixModel):
                             ),
                         )
                         logger.error(
-                            f"PC03: Total does not match for payment "
-                            f"{pr.locator}: our={pr.total} - "
-                            f"paypal={info['total']}",
+                            "PC03: Total does not match for payment "
+                            "%s: our=%s - "
+                            "paypal=%r",
+                            pr.locator,
+                            pr.total,
+                            info['total'],
                         )
                     elif (
                         info["currency"].upper() != pr.currency.iso4217.upper()
@@ -2031,9 +2061,12 @@ class PaymentConfirmation(CodenerixModel):
                             ),
                         )
                         logger.error(
-                            f"PC03: Currency does not match for payment "
-                            f"{pr.locator}: our={pr.currency.iso4217.upper()} "
-                            f"- paypal={info['currency'].upper()}",
+                            "PC03: Currency does not match for payment "
+                            "%s: our=%s "
+                            "- paypal=%r",
+                            pr.locator,
+                            pr.currency.iso4217.upper(),
+                            info['currency'].upper(),
                         )
                     elif payerinf["status"] != "VERIFIED":
                         error = (
@@ -2045,8 +2078,10 @@ class PaymentConfirmation(CodenerixModel):
                         )
                         logger.error(
                             "PC03: Payer not verified for "
-                            f"payment {pr.locator}: "
-                            f"{payerinf['status']}",
+                            "payment %s: "
+                            "%r",
+                            pr.locator,
+                            payerinf['status'],
                         )
 
                     elif payerinf["payer_info"]["payer_id"] != payer_id:
@@ -2060,9 +2095,12 @@ class PaymentConfirmation(CodenerixModel):
                             ),
                         )
                         logger.error(
-                            f"PC03: Wrong Payer ID for payment {pr.locator}: "
-                            f"our={payer_id} - "
-                            f"paypal={payerinf['payer_info']['payer_id']}",
+                            "PC03: Wrong Payer ID for payment %s: "
+                            "our=%r - "
+                            "paypal=%r",
+                            pr.locator,
+                            payer_id,
+                            payerinf['payer_info']['payer_id'],
                         )
                     else:
                         # Everything is fine, payer verified and payment
@@ -2086,13 +2124,18 @@ class PaymentConfirmation(CodenerixModel):
                         ).format(status=state),
                     )
                     logger.error(
-                        f"PC04: Payment {pr.locator} is not ready for "
-                        f"confirmation, status={state}",
+                        "PC04: Payment %s is not ready for "
+                        "confirmation, status=%r",
+                        pr.locator,
+                        state,
                     )
 
             else:
                 error = (5, _("Payment not found!"))
-                logger.error(f"PC05: Payment {pr.locator} not found in Paypal")
+                logger.error(
+                    "PC05: Payment %s not found in Paypal",
+                    pr.locator,
+                )
 
         else:
             if self.action == "cancel":
@@ -2114,8 +2157,10 @@ class PaymentConfirmation(CodenerixModel):
                     ),
                 )
                 logger.error(
-                    f"PC06: Missing information for payment {pr.locator}: "
-                    f"{', '.join(missing)}",
+                    "PC06: Missing information for payment %s: "
+                    "%s",
+                    pr.locator,
+                    ', '.join(missing),
                 )
 
         # Return error
@@ -2138,15 +2183,17 @@ class PaymentConfirmation(CodenerixModel):
                     ),
                 )
                 logger.error(
-                    f"PC04: Payment {pr.locator} is not executed, "
+                    "PC04: Payment %s is not executed, "
                     "no confirmation from REDSYS",
+                    pr.locator,
                 )
             elif self.payment.paymentconfirmations.filter(
                 ref__isnull=False,
             ).count():
                 error = (10, _("Payment is already confirmed"))
                 logger.error(
-                    f"PC10: Payment {pr.locator} is already confirmed",
+                    "PC10: Payment %s is already confirmed",
+                    pr.locator,
                 )
             else:
                 # Everything is fine, payer verified and payment authorized
@@ -2162,7 +2209,9 @@ class PaymentConfirmation(CodenerixModel):
             # Wrong action (this service is valid only for confirm and cancel)
             error = (6, _("Wrong action: {action}").format(action=self.action))
             logger.error(
-                f"PC06: Wrong action '{self.action}' for payment {pr.locator}",
+                "PC06: Wrong action '%s' for payment %s",
+                self.action,
+                pr.locator,
             )
 
         # Return error
@@ -2210,15 +2259,17 @@ class PaymentConfirmation(CodenerixModel):
                             ),
                         )
                         logger.error(
-                            f"PC04: Payment {pr.locator} is not executed, "
+                            "PC04: Payment %s is not executed, "
                             "no confirmation from Yeepay",
+                            pr.locator,
                         )
                     elif self.payment.paymentconfirmations.filter(
                         ref__isnull=False,
                     ).count():
                         error = (10, _("Payment is already confirmed"))
                         logger.error(
-                            f"PC10: Payment {pr.locator} is already confirmed",
+                            "PC10: Payment %s is already confirmed",
+                            pr.locator,
                         )
 
                     else:
@@ -2234,13 +2285,18 @@ class PaymentConfirmation(CodenerixModel):
                         _("Wrong action: {action}").format(action=self.action),
                     )
                     logger.error(
-                        f"PC06: Wrong action '{self.action}' for payment "
-                        f"{pr.locator}",
+                        "PC06: Wrong action '%s' for payment "
+                        "%s",
+                        self.action,
+                        pr.locator,
                     )
 
             else:
                 error = (1, _("Invalid sign"))
-                logger.error(f"PC01: Invalid sign for payment {pr.locator}")
+                logger.error(
+                    "PC01: Invalid sign for payment %s",
+                    pr.locator,
+                )
         else:
             if self.action == "cancel":
                 # Find unique order number
@@ -2276,8 +2332,10 @@ class PaymentConfirmation(CodenerixModel):
                         answer = None
                         error = str(e)
                         logger.error(
-                            f"PC01: Yeepay cancel error for payment "
-                            f"{pr.locator}: {error}",
+                            "PC01: Yeepay cancel error for payment "
+                            "%s: %r",
+                            pr.locator,
+                            error,
                         )
 
                     # Analize answer
@@ -2294,8 +2352,11 @@ class PaymentConfirmation(CodenerixModel):
                                 % {"code": code, "message": message},
                             )
                             logger.error(
-                                f"PC01: Yeepay cancel error for payment "
-                                f"{pr.locator}: code={code} message={message}",
+                                "PC01: Yeepay cancel error for payment "
+                                "%s: code=%r message=%r",
+                                pr.locator,
+                                code,
+                                message,
                             )
 
                 # Cancel payment
@@ -2306,7 +2367,10 @@ class PaymentConfirmation(CodenerixModel):
 
             else:
                 error = (1, _("Not signed"))
-                logger.error(f"PC01: Not signed for payment {pr.locator}")
+                logger.error(
+                    "PC01: Not signed for payment %s",
+                    pr.locator,
+                )
 
         return error
 
@@ -2450,9 +2514,12 @@ class PaymentAnswer(CodenerixModel):
                             # Verify all
                             if float(info["total"]) != float(pr.total):
                                 logger.error(
-                                    f"PA03: Total does not match for payment "
-                                    f"{pr.locator}: our={pr.total} - "
-                                    f"paypal={info['total']}",
+                                    "PA03: Total does not match for payment "
+                                    "%s: our=%s - "
+                                    "paypal=%r",
+                                    pr.locator,
+                                    pr.total,
+                                    info['total'],
                                 )
                                 raise PaymentError(
                                     3,
@@ -2471,9 +2538,12 @@ class PaymentAnswer(CodenerixModel):
                                 logger.error(
                                     "PA03: Currency does not match "
                                     "for payment "
-                                    f"{pr.locator}: "
-                                    f"our={pr.currency.iso4217.upper()} "
-                                    f"- paypal={info['currency'].upper()}",
+                                    "%s: "
+                                    "our=%s "
+                                    "- paypal=%r",
+                                    pr.locator,
+                                    pr.currency.iso4217.upper(),
+                                    info['currency'].upper(),
                                 )
                                 raise PaymentError(
                                     3,
@@ -2487,8 +2557,10 @@ class PaymentAnswer(CodenerixModel):
                                 )
                             elif payerinf["status"] != "VERIFIED":
                                 logger.error(
-                                    f"PA03: Payer not verified for payment "
-                                    f"{pr.locator}: {payerinf['status']}",
+                                    "PA03: Payer not verified for payment "
+                                    "%s: %r",
+                                    pr.locator,
+                                    payerinf['status'],
                                 )
                                 raise PaymentError(
                                     3,
@@ -2501,9 +2573,12 @@ class PaymentAnswer(CodenerixModel):
                                 payerinf["payer_info"]["payer_id"] != payer_id
                             ):
                                 logger.error(
-                                    f"PA03: Wrong Payer ID for payment "
-                                    f"{pr.locator}: our={payer_id} - "
-                                    f"paypal={payerinf['payer_info']['payer_id']}",  # noqa: E501
+                                    "PA03: Wrong Payer ID for payment "
+                                    "%s: our=%r - "
+                                    "paypal=%r",
+                                    pr.locator,
+                                    payer_id,
+                                    payerinf['payer_info']['payer_id'],
                                 )
                                 raise PaymentError(
                                     3,
@@ -2534,8 +2609,10 @@ class PaymentAnswer(CodenerixModel):
                                     self.error_txt = json.dumps(payment.error)
                         else:
                             logger.error(
-                                f"PA04: Payment {pr.locator} is not ready "
-                                f"for confirmation, status={state}",
+                                "PA04: Payment %s is not ready "
+                                "for confirmation, status=%r",
+                                pr.locator,
+                                state,
                             )
                             raise PaymentError(
                                 4,
@@ -2547,7 +2624,8 @@ class PaymentAnswer(CodenerixModel):
                             )
                     else:
                         logger.error(
-                            f"PA05: Payment {pr.locator} not found in Paypal",
+                            "PA05: Payment %s not found in Paypal",
+                            pr.locator,
                         )
                         raise PaymentError(5, _("Payment not found!"))
 
@@ -2559,8 +2637,10 @@ class PaymentAnswer(CodenerixModel):
                     pass
                 else:
                     logger.error(
-                        f"PA01: Unknown protocol '{self.payment.protocol}' "
-                        f"for payment {pr.locator}",
+                        "PA01: Unknown protocol '%s' "
+                        "for payment %s",
+                        self.payment.protocol,
+                        pr.locator,
                     )
                     raise PaymentError(
                         1,
@@ -2579,8 +2659,11 @@ class PaymentAnswer(CodenerixModel):
                 else:
                     envself = "TEST"
                 logger.error(
-                    f"PA02: Wrong environment for payment {pr.locator}: "
-                    f"self={envself} - system={envsys}",
+                    "PA02: Wrong environment for payment %s: "
+                    "self=%s - system=%s",
+                    pr.locator,
+                    envself,
+                    envsys,
                 )
                 raise PaymentError(
                     2,
@@ -2595,8 +2678,9 @@ class PaymentAnswer(CodenerixModel):
                 )
         else:
             logger.error(
-                f"PC04: Payment {pr.locator} has been cancelled, "
+                "PC04: Payment %s has been cancelled, "
                 "access denied",
+                pr.locator,
             )
             raise PaymentError(
                 4,
@@ -2631,7 +2715,8 @@ class PaymentAnswer(CodenerixModel):
             if not data:
                 error = (6, _("Request is empty"))
                 logger.error(
-                    f"PS06: Request is empty for payment {pr.locator}",
+                    "PS06: Request is empty for payment %s",
+                    pr.locator,
                 )
             elif pr.protocol in ["redsys", "redsysxml"]:
                 for key in data:
@@ -2707,10 +2792,13 @@ class PaymentAnswer(CodenerixModel):
                                         ),
                                     )
                                     logger.error(
-                                        f"PS03: Amount doesn't match for "
-                                        f"payment {pr.locator}: "
-                                        f"our={self.payment.total} - "
-                                        f"remote={float(amount) / 100}",
+                                        "PS03: Amount doesn't match for "
+                                        "payment %s: "
+                                        "our=%s - "
+                                        "remote=%r",
+                                        pr.locator,
+                                        self.payment.total,
+                                        float(amount) / 100,
                                     )
 
                             else:
@@ -2724,8 +2812,9 @@ class PaymentAnswer(CodenerixModel):
                                         ),
                                     )
                                     logger.error(
-                                        f"PS03: Missing amount for payment "
-                                        f"{pr.locator}",
+                                        "PS03: Missing amount for payment "
+                                        "%s",
+                                        pr.locator,
                                     )
                                 elif not authorisation:
                                     # Error code
@@ -2738,8 +2827,10 @@ class PaymentAnswer(CodenerixModel):
                                         answer["errorcode"] = errorcode
                                         error = (4, redsys_error(errorcode))
                                         logger.error(
-                                            f"PS04: Error code {errorcode} "
-                                            f"for payment {pr.locator}",
+                                            "PS04: Error code %r "
+                                            "for payment %s",
+                                            errorcode,
+                                            pr.locator,
                                         )
                                     else:
                                         error = (
@@ -2751,7 +2842,8 @@ class PaymentAnswer(CodenerixModel):
                                         )
                                         logger.error(
                                             "PS03: Missing authorisation code "
-                                            f"for payment {pr.locator}",
+                                            "for payment %s",
+                                            pr.locator,
                                         )
                                 else:
                                     error = (
@@ -2762,8 +2854,9 @@ class PaymentAnswer(CodenerixModel):
                                         ),
                                     )
                                     logger.error(
-                                        f"PS03: Missing info for payment "
-                                        f"{pr.locator}",
+                                        "PS03: Missing info for payment "
+                                        "%s",
+                                        pr.locator,
                                     )
 
                         else:
@@ -2778,16 +2871,21 @@ class PaymentAnswer(CodenerixModel):
                                 ),
                             )
                             logger.error(
-                                f"PS09: Invalid signature for payment "
-                                f"{pr.locator}: our={signature_internal} - "
-                                f"remote={signature}",
+                                "PS09: Invalid signature for payment "
+                                "%s: our=%s - "
+                                "remote=%r",
+                                pr.locator,
+                                signature_internal,
+                                signature,
                             )
 
                     else:
                         error = (9, _("Invalid signature version"))
                         logger.error(
-                            f"PS09: Invalid signature version for payment "
-                            f"{pr.locator}: {signature_version}",
+                            "PS09: Invalid signature version for payment "
+                            "%s: %r",
+                            pr.locator,
+                            signature_version,
                         )
                 else:
                     missing = []
@@ -2808,8 +2906,10 @@ class PaymentAnswer(CodenerixModel):
                         ),
                     )
                     logger.error(
-                        f"PS06: Missing information for payment {pr.locator}: "
-                        f"{', '.join(missing)}",
+                        "PS06: Missing information for payment %s: "
+                        "%s",
+                        pr.locator,
+                        ', '.join(missing),
                     )
 
             elif pr.protocol == "yeepay":
@@ -2861,8 +2961,10 @@ class PaymentAnswer(CodenerixModel):
                                     answer["errorcode"] = errorcode
                                     error = (4, yeepay_error(errorcode))
                                     logger.error(
-                                        f"PS04: Yeepay error code {errorcode} "
-                                        f"for payment {pr.locator}",
+                                        "PS04: Yeepay error code %r "
+                                        "for payment %s",
+                                        errorcode,
+                                        pr.locator,
                                     )
                                 else:
                                     # Check for fields existance
@@ -2881,8 +2983,10 @@ class PaymentAnswer(CodenerixModel):
                                                 ).format(field),
                                             )
                                             logger.error(
-                                                f"PS03: Missing {field} for "
-                                                f"payment {pr.locator}",
+                                                "PS03: Missing %s for "
+                                                "payment %s",
+                                                field,
+                                                pr.locator,
                                             )
                                             break
 
@@ -2915,10 +3019,13 @@ class PaymentAnswer(CodenerixModel):
                                                 _("orderId invalid"),
                                             )
                                             logger.error(
-                                                f"PS03: orderId invalid for "
-                                                f"payment {pr.locator}: "
-                                                f"{info['orderId']} != "
-                                                f"{local_customer_request_no}",
+                                                "PS03: orderId invalid for "
+                                                "payment %s: "
+                                                "%r != "
+                                                "%s",
+                                                pr.locator,
+                                                info['orderId'],
+                                                local_customer_request_no,
                                             )
                                         elif merchant_num != config.get(
                                             "merchant_number",
@@ -2929,10 +3036,13 @@ class PaymentAnswer(CodenerixModel):
                                                 _("merchantNo invalid"),
                                             )
                                             logger.error(
-                                                f"PS03: merchantNo invalid "
-                                                f"for payment {pr.locator}: "
-                                                f"{merchant_num} != "
-                                                f"{config.get('merchant_number', None)}",  # noqa: E501
+                                                "PS03: merchantNo invalid "
+                                                "for payment %s: "
+                                                "%r != "
+                                                "%s",
+                                                pr.locator,
+                                                merchant_num,
+                                                config.get('merchant_number', None),
                                             )
                                         elif info["status"] != "SUCCESS":
                                             error = (
@@ -2942,15 +3052,20 @@ class PaymentAnswer(CodenerixModel):
                                             logger.error(
                                                 "PS03: Status is "
                                                 "not 'SUCCESS' "
-                                                f"for payment {pr.locator}: "
-                                                f"{info['status']}",
+                                                "for payment %s: "
+                                                "%r",
+                                                pr.locator,
+                                                info['status'],
                                             )
                                         elif amount != pr.total:
                                             error = (3, _("Amount invalid"))
                                             logger.error(
-                                                f"PS03: Amount invalid for "
-                                                f"payment {pr.locator}: "
-                                                f"{amount} != {pr.total}",
+                                                "PS03: Amount invalid for "
+                                                "payment %s: "
+                                                "%r != %s",
+                                                pr.locator,
+                                                amount,
+                                                pr.total,
                                             )
                                         elif unique_order == "":
                                             error = (
@@ -2958,8 +3073,9 @@ class PaymentAnswer(CodenerixModel):
                                                 _("uniqueOrderNo empty"),
                                             )
                                             logger.error(
-                                                f"PS03: uniqueOrderNo empty "
-                                                f"for payment {pr.locator}",
+                                                "PS03: uniqueOrderNo empty "
+                                                "for payment %s",
+                                                pr.locator,
                                             )
 
                                         if not error:
@@ -2978,8 +3094,10 @@ class PaymentAnswer(CodenerixModel):
                                 # not JSON encoded (save as is)
                                 error = (11, _("Data is not JSON"))
                                 logger.error(
-                                    f"PS11: Data is not JSON for payment "
-                                    f"{pr.locator}: {infotxt}",
+                                    "PS11: Data is not JSON for payment "
+                                    "%s: %r",
+                                    pr.locator,
+                                    infotxt,
                                 )
                                 self.request = json.dumps(
                                     {
@@ -2991,14 +3109,18 @@ class PaymentAnswer(CodenerixModel):
                         else:
                             error = (9, "Decryption error")
                             logger.error(
-                                f"PS09: Decryption error for payment "
-                                f"{pr.locator}: {response}",
+                                "PS09: Decryption error for payment "
+                                "%s: %r",
+                                pr.locator,
+                                response,
                             )
                     else:
                         error = (3, _("Customer id unknown"))
                         logger.error(
-                            f"PS03: Customer id unknown for payment "
-                            f"{pr.locator}: {customer_id}",
+                            "PS03: Customer id unknown for payment "
+                            "%s: %r",
+                            pr.locator,
+                            customer_id,
                         )
                 else:
                     missing = []
@@ -3013,8 +3135,10 @@ class PaymentAnswer(CodenerixModel):
                         ),
                     )
                     logger.error(
-                        f"PS06: Missing information for payment {pr.locator}: "
-                        f"{', '.join(missing)}",
+                        "PS06: Missing information for payment %s: "
+                        "%s",
+                        pr.locator,
+                        ', '.join(missing),
                     )
             else:
                 error = (
@@ -3024,8 +3148,11 @@ class PaymentAnswer(CodenerixModel):
                     ),
                 )
                 logger.error(
-                    f"PS01: Error {error[0]} for payment {pr.locator}: "
-                    f"{error[1]}",
+                    "PS01: Error %s for payment %s: "
+                    "%r",
+                    error[0],
+                    pr.locator,
+                    error[1],
                 )
 
             # If there are errors
@@ -3057,8 +3184,9 @@ class PaymentAnswer(CodenerixModel):
                 answer["result"] = "ALREADY_OK"
             else:
                 logger.error(
-                    f"PS07: Payment {pr.locator} already confirmed, "
+                    "PS07: Payment %s already confirmed, "
                     "can not be processed twice",
+                    pr.locator,
                 )
                 raise PaymentError(7, _("Payment already processed"))
 
@@ -3295,11 +3423,16 @@ class PaymentReturn(CodenerixModel):
                 self.save()
                 logger.error(
                     "PT12: Total amount of returns "
-                    f"({total_returned + total_this_return}) "
-                    f"would exceeds the payment total ({pr.total}) "
-                    f"for payment {pr.locator} "
-                    f"(already returned: {total_returned}, "
-                    f"this return: {total_this_return}) ",
+                    "(%s) "
+                    "would exceeds the payment total (%s) "
+                    "for payment %s "
+                    "(already returned: %s, "
+                    "this return: %s) ",
+                    total_returned + total_this_return,
+                    pr.total,
+                    pr.locator,
+                    total_returned,
+                    total_this_return,
                 )
                 raise PaymentError(*error)
 
@@ -3317,8 +3450,10 @@ class PaymentReturn(CodenerixModel):
                         _("Return payment not supported for this protocol"),
                     )
                     logger.error(
-                        f"PT08: Return payment not supported for protocol "
-                        f"{pr.protocol} and payment {pr.locator}",
+                        "PT08: Return payment not supported for protocol "
+                        "%s and payment %s",
+                        pr.protocol,
+                        pr.locator,
                     )
                 elif pr.protocol == "yeepay":
                     # Pre-save
@@ -3338,8 +3473,10 @@ class PaymentReturn(CodenerixModel):
                         ),
                     )
                     logger.error(
-                        f"PT01: Unknown protocol '{pr.protocol}' "
-                        f"for payment {pr.locator}",
+                        "PT01: Unknown protocol '%s' "
+                        "for payment %s",
+                        pr.protocol,
+                        pr.locator,
                     )
             else:
                 if meta.get("real", False):
@@ -3359,8 +3496,11 @@ class PaymentReturn(CodenerixModel):
                     ).format(selfenviron=envself, sysenviron=envsys),
                 )
                 logger.error(
-                    f"PT02: Wrong environment for payment {pr.locator}: "
-                    f"self={envself} - system={envsys}",
+                    "PT02: Wrong environment for payment %s: "
+                    "self=%s - system=%s",
+                    pr.locator,
+                    envself,
+                    envsys,
                 )
         else:
             error = (
@@ -3368,8 +3508,9 @@ class PaymentReturn(CodenerixModel):
                 _("Payment is not paid, access denied!"),
             )
             logger.error(
-                f"PT04: Payment {pr.locator} is not paid, "
+                "PT04: Payment %s is not paid, "
                 "action not allowed",
+                pr.locator,
             )
 
         # If there was some error, save and launch it!
@@ -3428,8 +3569,10 @@ class PaymentReturn(CodenerixModel):
                 answer = None
                 error = str(e)
                 logger.error(
-                    f"PT01: Yeepay return payment error for payment "
-                    f"{pr.locator}: {error}",
+                    "PT01: Yeepay return payment error for payment "
+                    "%s: %r",
+                    pr.locator,
+                    error,
                 )
 
             # Register answer
@@ -3451,8 +3594,11 @@ class PaymentReturn(CodenerixModel):
                         % {"code": code, "message": message},
                     )
                     logger.error(
-                        f"PT01: Yeepay return payment error for payment "
-                        f"{pr.locator}: code={code} message={message}",
+                        "PT01: Yeepay return payment error for payment "
+                        "%s: code=%r message=%r",
+                        pr.locator,
+                        code,
+                        message,
                     )
 
         # Remember payment confirmation for future reference

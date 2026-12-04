@@ -81,7 +81,9 @@ target-version = "py310"
 [tool.ruff.lint]
 # E, W: pycodestyle | F: pyflakes | B: bugbear | I: isort
 # UP: pyupgrade | COM: flake8-commas
-select = ["E", "F", "W", "B", "I", "UP", "COM"]
+# G004: no f-string in logging calls; logging formats the values itself, and
+# the code logs gateway data with %r so it cannot add lines to the log
+select = ["E", "F", "W", "B", "I", "UP", "COM", "G004"]
 ignore = [
     # ruff-format handles trailing commas; disable the conflicting rule.
     "COM812",
