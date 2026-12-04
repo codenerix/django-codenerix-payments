@@ -965,7 +965,7 @@ class PaymentRequest(CodenerixModel):
                 "PR: Error getting approval for "
                 "payment request %s: %r",
                 self.locator,
-                e,
+                str(e),
             )
         return apr
 
@@ -1513,7 +1513,7 @@ class PaymentRequest(CodenerixModel):
                 "PR: Unauthorized access to Paypal API for "
                 "payment request %s: %r",
                 self.locator,
-                e,
+                str(e),
             )
 
         # Check result
