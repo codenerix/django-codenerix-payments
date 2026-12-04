@@ -63,7 +63,7 @@ msgstr "Nombre"
 
 #: models.py:632 models.py:664
 msgid "Symbol"
-msgstr "Simbolo"
+msgstr "Símbolo"
 
 #: models.py:639
 msgid "ISO 4217 Code"
@@ -118,7 +118,7 @@ msgstr "Error"
 
 #: models.py:761 models.py:1824 models.py:2403 models.py:3234 views.py:115
 msgid "Error Text"
-msgstr "Error del text"
+msgstr "Texto del error"
 
 #: models.py:763 models.py:940 views.py:108
 msgid "Cancelled"
@@ -187,7 +187,7 @@ msgstr "¿Está pagado?"
 #: models.py:914 models.py:938 views.py:104 views.py:286 views.py:312
 #: views.py:349
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 #: models.py:914 models.py:939 views.py:105 views.py:286 views.py:312
 #: views.py:349

@@ -1,5 +1,6 @@
 """The shipped compiled catalogs match their sources; Spanish is complete."""
 
+import gettext
 import shutil
 import subprocess
 from decimal import Decimal
@@ -11,7 +12,13 @@ from django.test import RequestFactory
 from django.utils import translation
 
 import codenerix_payments
-from codenerix_payments.models import PaymentAnswer, PaymentError, PaymentReturn
+from codenerix_payments.models import (
+    Currency,
+    PaymentAnswer,
+    PaymentError,
+    PaymentRequest,
+    PaymentReturn,
+)
 
 PACKAGE_DIR = Path(codenerix_payments.__file__).parent
 ES_PO = PACKAGE_DIR / "locale/es/LC_MESSAGES/django.po"
@@ -87,3 +94,13 @@ def test_wrong_environment_in_spanish(make_request, payments) -> None:
         "Entorno incorrecto: esta transacción es para el entorno 'TEST' y el "
         "sistema está configurado en 'REAL'"
     )
+
+
+def test_es_spelling() -> None:
+    with translation.override("es"):
+        assert str(Currency._meta.get_field("symbol").verbose_name) == "Símbolo"
+        assert str(PaymentRequest._meta.get_field("error_txt").verbose_name) == "Texto del error"
+    # Read from the package catalog itself: at run time an app listed
+    # earlier (codenerix) answers "Yes" first
+    with (PACKAGE_DIR / "locale/es/LC_MESSAGES/django.mo").open("rb") as mo:
+        assert gettext.GNUTranslations(mo).gettext("Yes") == "Sí"
