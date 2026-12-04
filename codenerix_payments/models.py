@@ -1322,7 +1322,7 @@ class PaymentRequest(CodenerixModel):
                 raise PaymentError(
                     8,
                     _("Unknown platform '{platform}'").format(
-                        platorm=self.platform,
+                        platform=self.platform,
                     ),
                 )
 
@@ -3377,7 +3377,7 @@ class PaymentReturn(CodenerixModel):
 
         # Check payment status
         error = None
-        if pr.is_paid:
+        if pr.is_paid():
 
             # Get amount to return from GET json param
             try:
