@@ -58,8 +58,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Redsys notification is accepted only when its Ds_Order is the order of
   the payment request it confirms and its Ds_Response is an authorisation
   (0000 to 0099). Before, a correctly signed notification could confirm
-  another payment request of the same amount, or a denied payment.
+  another payment request of the same amount, or a denied operation that
+  carried an authorisation code. If Redsys notifications are refused with
+  error 3 (log PS03, Order doesn't match) after upgrading, compare the
+  order in that log line with the Order Reference of the payment request
+  and report it.
 - The Redsys signature is compared in constant time.
+- The view named by a payment request's reverse (its payment_paid method,
+  or the view function) is called after every Redsys and Yeepay
+  notification, refused and forged ones included, as before. It must act
+  only when answer["result"] is "OK" and the answer has no "error" key;
+  see "Payment notifications" in the README.
 - All earlier versions are affected; projects using Redsys should upgrade.
 
 ## [4.0.18] - 2026-04-27
