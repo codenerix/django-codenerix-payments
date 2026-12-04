@@ -184,6 +184,13 @@ def test_malformed_response_is_refused(pr, response) -> None:
     _refused(pr, answer)
 
 
+def test_other_amount_is_refused(pr) -> None:
+    # Signed for this request's own order and authorised, but another amount
+    answer = _notify(pr, Ds_Amount=str(int(pr.total * 100) + 100))
+    assert answer["json"]["error"] == 3
+    _refused(pr, answer)
+
+
 def test_authorised_without_authorisation_code(pr) -> None:
     # The field is optional for Redsys: the missing-code error, not a crash
     answer = _notify(pr, Ds_AuthorisationCode=ABSENT)
