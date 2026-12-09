@@ -1,0 +1,18 @@
+# gitleaks exceptions for published commits only, as commit:file:rule:line,
+# each with its reason on the line above. A new false positive goes in
+# .gitleaks.toml as an [[allowlists]] entry instead (see RELEASING.md).
+
+# PEM header and footer around a key read from the settings; no key material
+63b2efa3644f9810c6305f0d7775788b8c7d42f5:codenerix_payments/models.py:private-key:2442
+# PEM header and footer in vendored Yeepay code (since removed); no key material
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yop_security_utils.py:private-key:36
+# Vendored Yeepay SDK constants (since removed); not the live credentials (checked 2026-12-04)
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yp2const.py:generic-api-key:18
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yp2const2.py:generic-api-key:13
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yp2const2.py:generic-api-key:18
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yp2const2.py:generic-api-key:28
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yp2const2.py:generic-api-key:31
+# Vendored Yeepay SDK example config (since removed); not the live credentials (checked 2026-12-09)
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yop_sdk_config_default.json:generic-api-key:6
+# Fixed debug AES key in vendored code (since removed); not a credential (confirmed 2026-12-09)
+61cae6bb992d24034929cc0a6c6dacde11322111:codenerix_payments/sdk_yeepay/yop_security_utils.py:generic-api-key:89
