@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files, checks that the sdist, like the wheel, ships exactly the tracked
   files, and pushes `master` and the release tag only, not every local tag.
 
+### Deprecated
+- `Currency.rate()`: the API it called, api.fixer.io, was closed in 2018, so
+  every call failed with a connection error. It now emits a
+  `DeprecationWarning` and raises `NotImplementedError` saying so, without
+  any network call; get the exchange rate from another source.
+
 ## [4.0.19] - 2026-12-04
 ### Changed
 - Packaging moved from setup.py to pyproject.toml (hatchling) and uv.lock;

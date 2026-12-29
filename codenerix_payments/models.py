@@ -29,10 +29,10 @@ import sys
 import tempfile
 import time
 import traceback
+import warnings
 from decimal import Decimal, InvalidOperation
 
 import paypalrestsdk  # pylint: disable=import-error
-import requests
 from codenerix.helpers import (
     CodenerixEncoder,
     JSONEncoder_newdefault,
@@ -670,15 +670,15 @@ class Currency(CodenerixModel):
         return fields
 
     def rate(self, buy):
-        # Prepare the call
-        url = "http://api.fixer.io/latest"
-        payload = {"base": self.iso4217, "symbols": buy.iso4217}
-        r = requests.get(url, params=payload)
-        if not r.raise_for_status():
-            # Read the answer
-            data = r.json()
-            rate = data["rates"][buy.iso4217]
-        return rate
+        """
+        Deprecated: the API it called, api.fixer.io, was closed in 2018
+        """
+        message = (
+            "Currency.rate() is deprecated: the API it used, api.fixer.io, "
+            "was closed in 2018. Get the exchange rate from another source."
+        )
+        warnings.warn(message, DeprecationWarning, stacklevel=2)
+        raise NotImplementedError(message)
 
 
 class PaymentRequest(CodenerixModel):
