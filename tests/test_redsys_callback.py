@@ -284,6 +284,51 @@ def test_wrong_signature_in_spanish(pr) -> None:
     )
 
 
+VERSION = {"Ds_SignatureVersion": "HMAC_SHA256_V1"}
+
+
+def _encode(text: str) -> str:
+    return base64.b64encode(text.encode()).decode()
+
+
+@pytest.mark.parametrize(
+    ("data", "error", "text"),
+    [
+        ({"other": "1"}, 6, "Missing Ds_Signature, Missing Ds_SignatureVersion"),
+        ({**VERSION, "Ds_Signature": "x"}, 6, "Missing Ds_MerchantParameters"),
+        ({**VERSION, "Ds_MerchantParameters": "%%", "Ds_Signature": "x"}, 6, "wrong encoding"),
+        ({**VERSION, "Ds_MerchantParameters": _encode("[1]"), "Ds_Signature": "x"}, 6, "wrong enc"),
+        ({**VERSION, "Ds_MerchantParameters": _encode("5"), "Ds_Signature": "x"}, 6, "wrong enc"),
+        *(
+            (
+                {
+                    **VERSION,
+                    "Ds_MerchantParameters": _encode(f'{{"Ds_Order": {order}}}'),
+                    "Ds_Signature": "x",
+                },
+                9,
+                "Invalid signature",
+            )
+            for order in ("5", "[1]", "null", chr(34) + chr(92) + "ud800" + chr(34))
+        ),
+    ],
+)
+def test_malformed_notification_is_an_error_not_a_crash(pr, data, error: int, text: str) -> None:
+    url = reverse("payment_url", kwargs={"locator": pr.locator, "action": "success"})
+    response = Client().post(url, data)
+    assert response.status_code == 200
+    assert response.json()["error"] == error
+    assert text in response.json()["errortxt"]
+    assert not _paid(pr)
+
+
+@pytest.mark.parametrize("code", [629178, ["1"], True, {"a": 1}])
+def test_authorisation_code_that_is_not_text(pr, code: object) -> None:
+    answer = _notify(pr, Ds_AuthorisationCode=code)
+    assert answer["json"]["error"] == 3
+    _refused(pr, answer)
+
+
 @pytest.mark.parametrize("amount", ["abc", ["1"], "1e3", " 1000", 1000.0, "-1000", "nan", "1000\n"])
 def test_malformed_amount_is_refused(pr, amount: object) -> None:
     answer = _notify(pr, Ds_Amount=amount)

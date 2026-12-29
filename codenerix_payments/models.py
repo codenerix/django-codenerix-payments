@@ -2157,9 +2157,9 @@ class PaymentConfirmation(CodenerixModel):
             else:
                 missing = []
                 if not payment_id:
-                    missing.append(_("Missing paymentId"))
+                    missing.append(str(_("Missing paymentId")))
                 if not payer_id:
-                    missing.append(_("Missing PayerId"))
+                    missing.append(str(_("Missing PayerId")))
                 error = (
                     6,
                     _("Missing information in data: {missing}").format(
@@ -2729,6 +2729,7 @@ class PaymentAnswer(CodenerixModel):
                     pr.locator,
                 )
             elif pr.protocol in ["redsys", "redsysxml"]:
+                signature = signature_version = paramsb64 = params = None
                 for key in data:
                     value = data[key]
                     if key == "Ds_SignatureVersion":
@@ -2740,6 +2741,8 @@ class PaymentAnswer(CodenerixModel):
                                 base64.b64decode(paramsb64).decode(),
                             )
                         except Exception:
+                            params = None
+                        if not isinstance(params, dict):
                             params = None
                     elif key == "Ds_Signature":
                         signature = value
@@ -2756,10 +2759,18 @@ class PaymentAnswer(CodenerixModel):
 
                     # Check version
                     if signature_version == "HMAC_SHA256_V1":
-                        # Build signature
+                        # Build signature. The order goes into it before
+                        # anything is verified: one Redsys cannot have sent
+                        # counts as absent
+                        signed_order = params.get("Ds_Order")
+                        if not (
+                            isinstance(signed_order, str)
+                            and signed_order.isascii()
+                        ):
+                            signed_order = ""
                         signature_internal = redsys_signature(
                             authkey,
-                            params.get("Ds_Order", ""),
+                            signed_order,
                             paramsb64,
                             recode=True,
                         )
@@ -2776,9 +2787,11 @@ class PaymentAnswer(CodenerixModel):
                             response = params.get("Ds_Response", None)
                             amount = params.get("Ds_Amount", None)
                             # Optional for Redsys: absent is "no code"
-                            authorisation = (
-                                params.get("Ds_AuthorisationCode") or ""
-                            ).strip()
+                            authorisation = params.get("Ds_AuthorisationCode")
+                            if isinstance(authorisation, str):
+                                authorisation = authorisation.strip()
+                            else:
+                                authorisation = ""
 
                             # Redsys sends back the order it was given, so a
                             # notification for another request is refused
@@ -2947,14 +2960,14 @@ class PaymentAnswer(CodenerixModel):
                     missing = []
                     if not params:
                         missing.append(
-                            _("Ds_MerchantParameters has wrong encoding"),
+                            str(_("Ds_MerchantParameters has wrong encoding")),
                         )  # No Base64
                     if not paramsb64:
-                        missing.append(_("Missing Ds_MerchantParameters"))
+                        missing.append(str(_("Missing Ds_MerchantParameters")))
                     if not signature:
-                        missing.append(_("Missing Ds_Signature"))
+                        missing.append(str(_("Missing Ds_Signature")))
                     if not signature_version:
-                        missing.append(_("Missing Ds_SignatureVersion"))
+                        missing.append(str(_("Missing Ds_SignatureVersion")))
                     error = (
                         6,
                         _("Missing information in data: {missing}").format(
