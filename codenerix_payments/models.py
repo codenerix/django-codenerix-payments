@@ -23,7 +23,6 @@ import datetime
 import hashlib
 import json
 import logging
-import math
 import re
 import sys
 import tempfile
@@ -111,6 +110,9 @@ REDSYS_LANG_MAP = {
 }
 
 logger = logging.getLogger(__name__)
+
+# Redsys amounts: up to twelve digits, the last two are decimals
+REDSYS_AMOUNT = re.compile(r"[0-9]{1,12}")
 
 # Redsys Ds_Response: four digits; 0000 to 0099 authorise a payment
 REDSYS_RESPONSE = re.compile(r"[0-9]{4}")
@@ -1043,24 +1045,26 @@ class PaymentRequest(CodenerixModel):
         params = {}
 
         # AMOUNT: 12 Numeric - Last 2 positions are decimals except for YENS
-        amount = int(math.ceil(float(self.total) * 100))
+        # Through str(): a total not read back yet may be a float
+        cents = Decimal(str(self.total)) * 100
+        amount = int(cents)
         params["DS_MERCHANT_AMOUNT"] = str(amount)
 
         # Coherence check for total amount to charge
-        if float(amount) / 100 != self.total:
+        if amount != cents:
             logger.error(
                 "PR11: Amount doesn't match to the payment request: "
                 "stored=%s - protocol=%s "
                 "for payment request %s.",
                 self.total,
-                float(amount) / 100,
+                Decimal(amount) / 100,
                 self.locator,
             )
             raise PaymentError(
                 11,
                 _(
                     "Amount doesn't match to the payment request: stored={stored} - protocol={protocol}",  # noqa: E501
-                ).format(stored=self.total, protocol=float(amount) / 100),
+                ).format(stored=self.total, protocol=Decimal(amount) / 100),
             )
 
         # CURRENCY: 4 Numeric
@@ -2822,7 +2826,14 @@ class PaymentAnswer(CodenerixModel):
 
                             # Check if payment is ready for confirmation
                             elif amount and authorisation:
-                                if float(amount) / 100 == self.payment.total:
+                                # A string of digits; a JSON integer is read too
+                                remote = None
+                                if isinstance(
+                                    amount,
+                                    (str, int),
+                                ) and REDSYS_AMOUNT.fullmatch(str(amount)):
+                                    remote = Decimal(str(amount)) / 100
+                                if remote == self.payment.total:
                                     # Everything is fine, payer verified and
                                     # payment authorized
                                     self.ref = authorisation
@@ -2841,7 +2852,7 @@ class PaymentAnswer(CodenerixModel):
                                             "remote={remote}",
                                         ).format(
                                             our=self.payment.total,
-                                            remote=float(amount) / 100,
+                                            remote=remote,
                                         ),
                                     )
                                     logger.error(
@@ -2851,7 +2862,7 @@ class PaymentAnswer(CodenerixModel):
                                         "remote=%r",
                                         pr.locator,
                                         self.payment.total,
-                                        float(amount) / 100,
+                                        amount,
                                     )
 
                             else:

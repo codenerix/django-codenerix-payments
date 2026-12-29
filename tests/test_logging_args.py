@@ -25,7 +25,7 @@ INTERNAL = frozenset(
         "envsys",
         "error[0]",
         "field",
-        "float(amount) / 100",
+        "Decimal(amount) / 100",
         "kindfilter",
         "local_customer_request_no",
         "pr.currency.iso4217.upper()",

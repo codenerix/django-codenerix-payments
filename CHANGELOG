@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The Redsys signature no longer imports Triple DES from the module that
   cryptography deprecates and will drop. `cryptography>=43` is required.
+- Redsys: any total in whole cents can be charged and confirmed. The amounts
+  were compared as floats, so only multiples of 0.25 worked and 19.99 was
+  refused with error 11. The `Ds_Amount` of a notification must be digits,
+  as Redsys sends it; anything else is error 3.
 
 ## [4.0.19] - 2026-12-04
 ### Changed

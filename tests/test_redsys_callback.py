@@ -15,7 +15,12 @@ from django.utils import translation
 from django.utils.crypto import constant_time_compare
 
 from codenerix_payments import models
-from codenerix_payments.models import PaymentAnswer, PaymentRequest, redsys_signature
+from codenerix_payments.models import (
+    PaymentAnswer,
+    PaymentError,
+    PaymentRequest,
+    redsys_signature,
+)
 
 ABSENT = object()
 
@@ -277,3 +282,39 @@ def test_wrong_signature_in_spanish(pr) -> None:
         response["json"]["errortxt"]
         == "Falta el código de respuesta o no es válido en su solicitud de confirmación"
     )
+
+
+@pytest.mark.parametrize("amount", ["abc", ["1"], "1e3", " 1000", 1000.0, "-1000", "nan", "1000\n"])
+def test_malformed_amount_is_refused(pr, amount: object) -> None:
+    answer = _notify(pr, Ds_Amount=amount)
+    assert answer["json"]["error"] == 3
+    _refused(pr, answer)
+
+
+def _form_amount(pr: PaymentRequest) -> str:
+    form = pr.get_approval()["form"]
+    return json.loads(base64.b64decode(form["Ds_MerchantParameters"]))["DS_MERCHANT_AMOUNT"]
+
+
+@pytest.mark.parametrize(
+    ("total", "cents"),
+    [("10", "1000"), ("19.99", "1999"), ("49.90", "4990"), ("0.07", "7"), ("0.29", "29")],
+)
+def test_any_total_in_cents_is_charged_and_paid(make_request, total: str, cents: str) -> None:
+    pr = make_request(total=total)
+    pr.refresh_from_db()
+    assert _form_amount(pr) == cents
+    assert _notify(pr, Ds_Amount=cents)["json"] == {"result": "OK"}
+    assert _paid(pr)
+
+
+def test_float_total_before_it_is_read_back(pr) -> None:
+    pr.total = 19.99
+    assert _form_amount(pr) == "1999"
+
+
+def test_total_below_a_cent_is_refused(make_request) -> None:
+    pr = make_request(total="10.005")
+    with pytest.raises(PaymentError) as exc:
+        pr.get_approval()
+    assert exc.value.args[0] == 11
