@@ -32,13 +32,15 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
-# Same requirement strings as the setup.py they replace; uv.lock pins the
+# The packages the code imports (tests/test_requirements.py); uv.lock pins the
 # versions this repo is tested against.
 dependencies = [
     "django-codenerix>=5.0.23",
+    # Only for the migration 0005
+    "jsonfield",
     "paypalrestsdk",
-    "oss2",
-    "rsa",
+    # The Crypto package, for the Yeepay keys
+    "pycryptodome",
     "yop-python-sdk>=4.3.0",
     # Triple DES (Redsys) lives in cryptography.hazmat.decrepit since 43
     "cryptography>=43",

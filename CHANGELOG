@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Secret scanning: a gitleaks pre-commit hook and a CI job check every
   commit (RELEASING.md, "Secret scanning"). The hook is pinned by commit,
   and an exception must name the matched text exactly.
+- Requirements: `oss2` and `rsa` are gone, the package never imported them;
+  `pycryptodome` and `jsonfield`, which it imports, are declared. A project
+  that used `oss2` or `rsa` through this package must require them itself.
 - Release process (RELEASING.md): `make publish` requires gettext, refuses
   tracked changes besides the version bump, builds from a copy of the tracked
   files, checks that the sdist, like the wheel, ships exactly the tracked
