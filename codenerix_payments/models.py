@@ -2985,7 +2985,7 @@ class PaymentAnswer(CodenerixModel):
                 customer_id = data.get("customerIdentification", None)
                 response = data.get("response", None)
                 if customer_id and response:
-                    config = settings.PAYMENTS.get(pr.protocol, {})
+                    config = settings.PAYMENTS.get(pr.platform, {})
 
                     if customer_id == config.get("app_key", False):
                         private_key = config.get("private_key", None)
@@ -3011,8 +3011,11 @@ class PaymentAnswer(CodenerixModel):
                             infotxt = None
                         if infotxt:
                             # Get object
-                            info = json.loads(infotxt)
-                            if info:
+                            try:
+                                info = json.loads(infotxt)
+                            except ValueError:
+                                info = None
+                            if info and isinstance(info, dict):
                                 # Update request with fresh data
                                 self.request = json.dumps(
                                     {
@@ -3075,7 +3078,11 @@ class PaymentAnswer(CodenerixModel):
                                             amount = Decimal(
                                                 info["orderAmount"],
                                             )
-                                        except InvalidOperation:
+                                        except (
+                                            InvalidOperation,
+                                            TypeError,
+                                            ValueError,
+                                        ):
                                             amount = None
                                         unique_order = info["uniqueOrderNo"]
 

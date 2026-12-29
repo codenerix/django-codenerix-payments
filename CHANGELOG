@@ -45,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Yeepay: when the gateway cannot be reached in a cancel or a refund, the user
   gets PC01 or PT01 and the stored error keeps its text; before, a server
   error and its first two letters.
+- Yeepay notifications read the settings of the request's platform. They read
+  the ones named "yeepay", so a platform with another name was never paid.
+- A Yeepay notification that is not a JSON object gets error 11, and one with
+  an amount that is not a number error 3, instead of a server error.
 
 ## [4.0.19] - 2026-12-04
 ### Changed

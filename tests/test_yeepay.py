@@ -35,6 +35,7 @@ def yeepay(payments, make_request) -> PaymentRequest:
     }
     pr = make_request()
     PaymentRequest.objects.filter(pk=pr.pk).update(
+        platform="yeepay",
         protocol="yeepay",
         answer=json.dumps({"result": {"uniqueOrderNo": "U1"}}),
     )
@@ -125,6 +126,31 @@ def test_not_json_answer_does_not_carry_the_decrypted_text(yeepay) -> None:
     answer = _callback(yeepay, lambda response: " {} ")
     assert answer == {"result": "KO", "error": 11, "errortxt": "Data is not JSON"}
     assert all(json.loads(pa.answer or "{}") == answer for pa in PaymentAnswer.objects.all())
+
+
+@pytest.mark.parametrize("text", ["not json", "[1]", "5", '"x"'])
+def test_decrypted_text_that_is_not_an_object(yeepay, text: str) -> None:
+    answer = _callback(yeepay, lambda response: text)
+    assert answer == {"result": "KO", "error": 11, "errortxt": "Data is not JSON"}
+
+
+def _info(pr: PaymentRequest, **fields: object) -> str:
+    info = {"merchantNo": "M1", "orderAmount": "10", "uniqueOrderNo": "U1", "status": "SUCCESS"}
+    return json.dumps({**info, "orderId": pr.order_ref, **fields})
+
+
+@pytest.mark.parametrize("amount", [None, [1], {}, "x"])
+def test_amount_that_is_not_a_number(yeepay, amount: object) -> None:
+    assert _callback(yeepay, lambda response: _info(yeepay, orderAmount=amount))["error"] == 3
+    assert not yeepay.is_paid()
+
+
+def test_config_is_read_by_platform(yeepay, payments) -> None:
+    payments["china"] = payments.pop("yeepay")
+    PaymentRequest.objects.filter(pk=yeepay.pk).update(platform="china")
+    yeepay.refresh_from_db()
+    assert _callback(yeepay, lambda response: _info(yeepay)) == {"result": "OK"}
+    assert yeepay.is_paid()
 
 
 @pytest.mark.parametrize("action", ["cancel", "return"])
