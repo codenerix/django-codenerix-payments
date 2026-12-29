@@ -18,6 +18,7 @@ lint:
 	@# python -m puts the repo root first on sys.path: yop-python-sdk installs a
 	@# top-level `tests` package that would hide tests/ (and tests.settings)
 	uv run python -m mypy codenerix_payments
+	uv run python scripts/check-python-floor.py
 
 test:
 	-# Run tests...
