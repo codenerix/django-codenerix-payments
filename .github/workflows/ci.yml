@@ -69,11 +69,12 @@ jobs:
         with:
           cache-suffix: py${{ matrix.python-version }}
       - name: Install gettext
-        # msgfmt for the catalog tests, which skip without it
+        # msgfmt and msgunfmt for the catalog tests, which skip without them
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gettext
           msgfmt --version
+          msgunfmt --version
       - name: Sync (dev)
         run: uv sync --locked --python ${{ matrix.python-version }}
       - name: pytest

@@ -21,11 +21,13 @@ fails:
 
 1. **Tag matches `__version__`:** the tag (`vX.Y.Z`) must match the
    version string in `codenerix_payments/__init__.py`.
-2. **The wheel ships exactly the tracked package files:** the file list of
+2. **Wheel and sdist ship exactly the tracked files:** the file list of
    the wheel (without its `.dist-info`) must equal
-   `git ls-files codenerix_payments` minus the two `redsys_*.wsdl` files,
-   which no release has shipped, so no catalog, migration, template or
-   static file is missing and no cache or stray file slips in
+   `git ls-files codenerix_payments`, and the sdist must hold the tracked
+   files of its `only-include` paths plus `.gitignore`, `PKG-INFO` and
+   `pyproject.toml`, both minus the two `redsys_*.wsdl` files, which no
+   release has shipped. So no catalog, migration, template or static file is
+   missing and no cache or stray file slips in
    (`scripts/check-wheel-files.sh`, which lists the exclusions).
 
 ## One-time setup
@@ -59,14 +61,18 @@ Done once per project; you do **not** repeat this for each release.
 1. `release-guards`: the version is readable, the current branch is
    `master` and contains `origin/master` (fetched first), the tag `vX.Y.Z`
    exists neither locally nor on origin, `CHANGELOG` has an entry for it,
-   and there are no untracked files.
-2. `lint` (ruff, mypy), `test` and `build-check` (local build plus the
-   wheel file-list guard).
+   there are no untracked files, and, if the version bump is not committed
+   yet, no tracked file differs from `HEAD` but `CHANGELOG` and
+   `codenerix_payments/__init__.py` (`git commit -am` would commit them all), and
+   gettext (`msgfmt`, `msgunfmt`) is installed, since the catalog tests skip
+   without it outside CI.
+2. `lint` (ruff, mypy), `test` and `build-check` (a build of a copy of the
+   tracked files, plus the file-list guard).
 3. Commits the pending changes as `Release X.Y.Z` (skipped if the bump is
    already committed), creates the annotated tag `vX.Y.Z` with the
    `CHANGELOG` section, headings included, as its message, and pushes
-   `master` and the tag in one atomic push: if origin rejects either, neither
-   is pushed.
+   `master` and that tag, no other, in one atomic push: if origin refuses
+   either, it takes neither.
 4. Waits for the CI run on that commit and stops if it is not green.
 5. Creates the GitHub Release from the tag, which triggers
    `release.yml`, and follows that run until it finishes.
@@ -76,13 +82,22 @@ A green Release run means it is live on PyPI:
 
 ## Recovery
 
-What is public after each step decides the way back. PyPI never accepts the
-same file name twice, not even after the release is deleted there.
+What is public after each step decides the way back. A file name PyPI has
+served can never be uploaded again with other content, and not at all after
+the file is deleted there.
 
-- **The push is rejected** (for example, someone pushed to `master` in the
-  meantime). The push is atomic, so nothing is public: the commit and the tag
-  exist only locally. Delete the local tag (`git tag -d vX.Y.Z`), update
-  `master` and run `make publish` again.
+- **The push is rejected** (for example `master` moved on origin after the
+  guards ran). The push is atomic, so neither `master` nor the tag reached
+  origin and nothing is public, but the release commit and the tag exist
+  locally. Delete the local tag, put the release commit on top of origin and
+  publish again (the commit step is skipped):
+
+  ```bash
+  git tag -d vX.Y.Z
+  git pull --rebase origin master
+  make publish
+  ```
+
 - **CI is red after the tag push.** `make publish` stops before the GitHub
   Release exists, so nothing reached PyPI; the version bump commit and the
   tag are on origin. If the run failed for a reason outside the code (a
@@ -93,14 +108,14 @@ same file name twice, not even after the release is deleted there.
   below), fix and commit on `master`, and run `make publish` again: the
   commit step is skipped because the bump is already committed.
 - **The Release run failed.** Read which step failed. If it failed before
-  "Publish to PyPI" (tag guard, build, wheel file list) or that step
+  "Publish to PyPI" (tag guard, build, wheel guards) or that step
   uploaded nothing (for example the Trusted Publisher or the `pypi`
   environment is not set up yet), fix the cause outside the tag (PyPI or
   GitHub settings) and re-run the failed job on the same run: no new tag
   or release is needed. If the cause is in the tagged code, delete the
   release and the tag (below) and cut them again.
 - **Deleting a tag and its GitHub Release.** Only when nothing of that
-  version reached PyPI, that is, when this prints `404`:
+  version reached PyPI, that is when this prints `404`:
 
   ```bash
   curl -s -o /dev/null -w '%{http_code}\n' https://pypi.org/pypi/django-codenerix-payments/X.Y.Z/json
@@ -116,13 +131,13 @@ same file name twice, not even after the release is deleted there.
 
   If any file of that version is on PyPI, do not re-make it: bump to the
   next patch version and release that.
-- **Partial upload** (the sdist reached PyPI, the wheel did not). PyPI
-  accepts the identical file again, but refuses a file of the same name with
-  different content. A rebuild, for example a re-run of the Release workflow
-  on another runner, may differ byte for byte from the file already uploaded,
-  so it can be refused. `uv publish --check-url https://pypi.org/simple/`
-  skips a file only if the exact same file is already in the index. When in
-  doubt, release the next patch version.
+- **Partial upload** (one of the two files reached PyPI, the other did
+  not). PyPI accepts the identical file again, but refuses a file of the
+  same name with different content. Re-running the failed Release job
+  rebuilds both files on a new runner, and the rebuilt archive can differ
+  byte for byte from the one already uploaded (the build backend is not
+  pinned), so it may be refused: when in doubt, release the next patch
+  version.
 - **A leftover `.tagmsg`.** It is ignored by git, so it does not trip the
   untracked-files guard; `make publish` overwrites it on the next run.
 
@@ -207,10 +222,12 @@ The hook's `rev` and `GITLEAKS_VERSION` and the two sha256 values in
 - **Workflow fails on "Tag must match `__version__`".** You tagged a
   version that does not match `codenerix_payments/__init__.py`. Fix the version
   string (or the tag) so they agree, then re-tag.
-- **Workflow fails on "Verify the wheel file list".** The diff in the log
-  names each file: `-` lines are tracked but missing from the wheel, `+`
-  lines are in the wheel but not tracked. Check
-  `[tool.hatch.build.targets.wheel]` in `pyproject.toml` and `.gitignore`.
+- **Workflow fails on "Verify the wheel and sdist file lists".** The diff in
+  the log names each file: `-` lines are expected but missing from the
+  archive, `+` lines are in the archive but not expected. Check
+  `[tool.hatch.build.targets.wheel]` and `[tool.hatch.build.targets.sdist]`
+  in `pyproject.toml`, `.gitignore`, and the lists at the top of
+  `scripts/check-wheel-files.sh`.
 - **`uv publish` is rejected by PyPI.** The Trusted Publisher config on
   PyPI does not match this repo/workflow/environment. Re-check owner,
   repository, workflow filename, and environment name.

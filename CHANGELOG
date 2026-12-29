@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changelog, next to the SonarQube Cloud quality gate.
 - Secret scanning: a gitleaks pre-commit hook and a CI job check every
   commit (RELEASING.md, "Secret scanning").
+- Release process (RELEASING.md): `make publish` requires gettext, refuses
+  tracked changes besides the version bump, builds from a copy of the tracked
+  files, checks that the sdist, like the wheel, ships exactly the tracked
+  files, and pushes `master` and the release tag only, not every local tag.
 
 ## [4.0.19] - 2026-12-04
 ### Changed
