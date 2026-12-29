@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `DeprecationWarning` and raises `NotImplementedError` saying so, without
   any network call; get the exchange rate from another source.
 
+### Fixed
+- The Redsys signature no longer imports Triple DES from the module that
+  cryptography deprecates and will drop. `cryptography>=43` is required.
+
 ## [4.0.19] - 2026-12-04
 ### Changed
 - Packaging moved from setup.py to pyproject.toml (hatchling) and uv.lock;

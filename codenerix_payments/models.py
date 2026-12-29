@@ -41,8 +41,9 @@ from codenerix.helpers import (
 from codenerix.middleware import get_current_user  # type: ignore
 from codenerix.models import CodenerixModel  # type: ignore
 from Crypto.PublicKey import RSA  # nosec B413
+from cryptography.hazmat.decrepit.ciphers.algorithms import TripleDES
 from cryptography.hazmat.primitives import hashes, hmac
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.ciphers import Cipher, modes
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator
@@ -124,7 +125,7 @@ def redsys_signature(authkey, order, paramsb64, recode=False):
     padded_order = (order + ("\0" * pad_len)).encode()
 
     # Encrypt with 3DES (probably this is far deprecated)
-    cipher = Cipher(algorithms.TripleDES(authkey), modes.CBC(iv))  # nosec B304
+    cipher = Cipher(TripleDES(authkey), modes.CBC(iv))  # nosec B304
     encryptor = cipher.encryptor()
     claveop = encryptor.update(padded_order) + encryptor.finalize()
 
