@@ -7,6 +7,7 @@ from unittest import mock
 
 import pytest
 from django.test import RequestFactory
+from django.urls import reverse
 from django.utils import translation
 
 from codenerix_payments import models
@@ -124,3 +125,18 @@ def test_not_json_answer_does_not_carry_the_decrypted_text(yeepay) -> None:
     answer = _callback(yeepay, lambda response: " {} ")
     assert answer == {"result": "KO", "error": 11, "errortxt": "Data is not JSON"}
     assert all(json.loads(pa.answer or "{}") == answer for pa in PaymentAnswer.objects.all())
+
+
+@pytest.mark.parametrize("action", ["cancel", "return"])
+def test_gateway_exception_keeps_its_text(
+    yeepay, mark_paid, client_answers, admin_client, action: str
+) -> None:
+    client_answers.return_value.post.side_effect = OSError("network down")
+    if action == "return":
+        mark_paid(yeepay)
+    url = reverse("payment_url", kwargs={"locator": yeepay.locator, "action": action})
+    response = admin_client.get(url)
+    assert response.status_code == 302
+    assert response["Location"].rstrip("/").endswith({"cancel": "PC01", "return": "PT01"}[action])
+    rows = yeepay.paymentconfirmations if action == "cancel" else yeepay.paymentreturns
+    assert json.loads(rows.get().error_txt) == {"error": 1, "errortxt": "network down"}

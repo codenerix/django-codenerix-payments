@@ -42,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   confirmation without its ids (error 6). A project's `payment_paid` is now
   called for those notifications too, with the error, as for any other
   refused one (README, "Payment notifications").
+- Yeepay: when the gateway cannot be reached in a cancel or a refund, the user
+  gets PC01 or PT01 and the stored error keeps its text; before, a server
+  error and its first two letters.
 
 ## [4.0.19] - 2026-12-04
 ### Changed

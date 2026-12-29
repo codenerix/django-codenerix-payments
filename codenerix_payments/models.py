@@ -2340,12 +2340,12 @@ class PaymentConfirmation(CodenerixModel):
                         )
                     except Exception as e:
                         answer = None
-                        error = str(e)
+                        error = (1, str(e))
                         logger.error(
                             "PC01: Yeepay cancel error for payment "
                             "%s: %r",
                             pr.locator,
-                            error,
+                            error[1],
                         )
 
                     # Analize answer
@@ -3636,12 +3636,12 @@ class PaymentReturn(CodenerixModel):
                 )
             except Exception as e:
                 answer = None
-                error = str(e)
+                error = (1, str(e))
                 logger.error(
                     "PT01: Yeepay return payment error for payment "
                     "%s: %r",
                     pr.locator,
-                    error,
+                    error[1],
                 )
 
             # Register answer
