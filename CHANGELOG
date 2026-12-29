@@ -49,6 +49,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the ones named "yeepay", so a platform with another name was never paid.
 - A Yeepay notification that is not a JSON object gets error 11, and one with
   an amount that is not a number error 3, instead of a server error.
+- `redsys_test --action=success` ended in a TypeError. It now sends the
+  notification Redsys would send for the given request, signed with the
+  configured key, so the request ends up paid; it is refused on a real setup.
+  The payment form is written in the home directory, where a browser packaged
+  as a snap can read it, is removed also on an interruption, and its path is
+  shown when no browser starts.
 
 ## [4.0.19] - 2026-12-04
 ### Changed

@@ -24,6 +24,8 @@
 # CVV2: 123
 # CIP: 123456
 
+import base64
+import json
 import os
 import pathlib
 import tempfile
@@ -31,6 +33,7 @@ import time
 import webbrowser
 
 from codenerix_lib.debugger import Debugger
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.test import RequestFactory
 
@@ -40,6 +43,7 @@ from codenerix_payments.models import (  # type: ignore
     PaymentConfirmation,
     PaymentError,
     PaymentRequest,
+    redsys_signature,
 )
 
 
@@ -73,6 +77,33 @@ class Command(BaseCommand, Debugger):
             help="Confirmation URL from the user to be used in confirm "
             "action if available",
         )
+
+    def signed_notification(self, pr):
+        # What Redsys sends when it authorises the payment, signed with the
+        # configured key: the request ends up paid, so never on a real setup
+        if settings.PAYMENTS.get("meta", {}).get("real", False) or pr.real:
+            raise CommandError(
+                "The success action marks the request as paid: it only runs "
+                "in the test environment",
+            )
+        params = {
+            "Ds_Order": pr.order_ref,
+            "Ds_Amount": str(int(pr.total * 100)),
+            "Ds_Response": "0000",
+            "Ds_AuthorisationCode": "000000",
+        }
+        paramsb64 = base64.b64encode(json.dumps(params).encode()).decode()
+        config = settings.PAYMENTS.get(pr.platform, {})
+        return {
+            "Ds_SignatureVersion": "HMAC_SHA256_V1",
+            "Ds_MerchantParameters": paramsb64,
+            "Ds_Signature": redsys_signature(
+                base64.b64decode(config.get("auth_key", "")),
+                pr.order_ref,
+                paramsb64,
+                recode=True,
+            ),
+        }
 
     def handle(self, *args, **options):
         # Autoconfigure Debugger
@@ -190,37 +221,44 @@ class Command(BaseCommand, Debugger):
                     self.debug("Get Approval INFO", color="cyan")
                     info = pr.get_approval()
 
-                    # Create a temporal filename
+                    # In the home directory: a browser packaged as a snap
+                    # does not see /tmp
                     fd, filename = tempfile.mkstemp(
                         suffix=".html",
                         prefix="pay_",
+                        dir=pathlib.Path.home(),
                         text=True,
                     )
 
-                    # Write to disk
-                    fp = open(filename, "w")
-                    fp.write(
-                        '<form action="' + info["url"] + '" method="POST">',
-                    )
-                    for key in info["form"]:
-                        fp.write(
-                            '<input type="hidden" name="'
-                            + key
-                            + '" value="'
-                            + info["form"][key]
-                            + '"/>',
-                        )
-                    fp.write('<input type="submit" value="PAGAR!">')
-                    fp.write("</form>")
-                    fp.close()
-                    os.close(fd)
+                    try:
+                        # Write to disk
+                        with os.fdopen(fd, "w") as fp:
+                            fp.write(
+                                '<form action="'
+                                + info["url"]
+                                + '" method="POST">',
+                            )
+                            for key in info["form"]:
+                                fp.write(
+                                    '<input type="hidden" name="'
+                                    + key
+                                    + '" value="'
+                                    + info["form"][key]
+                                    + '"/>',
+                                )
+                            fp.write('<input type="submit" value="PAGAR!">')
+                            fp.write("</form>")
 
-                    # Call browser
-                    webbrowser.open(pathlib.Path(filename).as_uri())
-                    input("When you are ready to keep going, hit enter!")
-
-                    # Delete temporal file
-                    os.unlink(filename)
+                        # Call browser
+                        if not webbrowser.open(pathlib.Path(filename).as_uri()):
+                            self.debug(
+                                f"No browser could be started, open {filename}",
+                                color="yellow",
+                            )
+                        input("When you are ready to keep going, hit enter!")
+                    finally:
+                        # Delete temporal file
+                        os.unlink(filename)
 
                     # Get confirmation
                     self.debug(
@@ -315,15 +353,7 @@ class Command(BaseCommand, Debugger):
             elif action == "success":
                 self.debug("Remote system payment answered", color="blue")
                 pa = PaymentAnswer()
-                data = {
-                    "Ds_Signature": [
-                        "cURiymdHBZof0dhnWCHki7muP59t9o5SNJy5nVLrGew=",
-                    ],
-                    "Ds_MerchantParameters": [
-                        "eyJEc19EYXRlIjoiMjNcLzA4XC8yMDE2IiwiRHNfSG91ciI6IjE3OjUyIiwiRHNfU2VjdXJlUGF5bWVudCI6IjEiLCJEc19DYXJkX051bWJlciI6IjQ1NDg4MSoqKioqKjAwMDQiLCJEc19DYXJkX0NvdW50cnkiOiI3MjQiLCJEc19BbW91bnQiOiIxMjAwIiwiRHNfQ3VycmVuY3kiOiI5NzgiLCJEc19PcmRlciI6IjAwMDAwMDE1IiwiRHNfTWVyY2hhbnRDb2RlIjoiOTk5MDA4ODgxIiwiRHNfVGVybWluYWwiOiIwMDEiLCJEc19SZXNwb25zZSI6IjAwMDAiLCJEc19NZXJjaGFudERhdGEiOiIiLCJEc19UcmFuc2FjdGlvblR5cGUiOiIwIiwiRHNfQ29uc3VtZXJMYW5ndWFnZSI6IjEiLCJEc19BdXRob3Jpc2F0aW9uQ29kZSI6IjYyOTE3OCJ9",  # noqa: E501
-                    ],
-                    "Ds_SignatureVersion": ["HMAC_SHA256_V1"],
-                }
+                data = self.signed_notification(pr)
                 try:
                     pa.success(pr, data, request)
                 except PaymentError as e:

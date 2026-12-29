@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 
 from codenerix_payments.models import Currency, PaymentAnswer, PaymentConfirmation, PaymentRequest
 
@@ -64,12 +64,15 @@ def test_redsys_success_passes_a_request(pr) -> None:
     method.assert_called_once()
     _self, got_pr, data, _request = method.call_args.args
     assert got_pr == pr
-    assert data["Ds_SignatureVersion"] == ["HMAC_SHA256_V1"]
+    assert data["Ds_SignatureVersion"] == "HMAC_SHA256_V1"
     _assert_request(method.call_args)
 
 
-def test_redsys_opens_the_payment_form_in_a_browser(pr, approval) -> None:
+def test_redsys_opens_the_payment_form_in_a_browser(
+    pr, approval, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     seen = {}
+    monkeypatch.setenv("HOME", str(tmp_path))
 
     def browse(uri: str) -> bool:
         path = Path(uri.removeprefix("file://"))
@@ -85,9 +88,58 @@ def test_redsys_opens_the_payment_form_in_a_browser(pr, approval) -> None:
         call_command("redsys_test", "--action=confirm", f"--id={pr.pk}")
     browser.assert_called_once()
     assert browser.call_args.args[0].startswith("file:///")
+    # Under the home directory, where a browser packaged as a snap can read it
+    assert seen["path"].parent == tmp_path
+    assert not seen["path"].name.startswith(".")
     assert seen["path"].suffix == ".html"
     assert '<form action="https://pay.example/" method="POST">' in seen["html"]
     assert '<input type="hidden" name="Ds_Order" value="1"/>' in seen["html"]
     # The temporary form is removed, and an empty URL stops the run
     assert not seen["path"].exists()
     confirm.assert_not_called()
+
+
+def test_redsys_says_where_the_form_is_without_a_browser(
+    pr, approval, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with (
+        mock.patch("webbrowser.open", return_value=False),
+        mock.patch("builtins.input", side_effect=["", ""]),
+    ):
+        call_command("redsys_test", "--action=confirm", f"--id={pr.pk}")
+    out = capsys.readouterr().out
+    assert "No browser could be started" in out
+    assert f"{tmp_path}/pay_" in out
+
+
+def test_redsys_removes_the_form_when_interrupted(
+    pr, approval, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with (
+        mock.patch("webbrowser.open", return_value=True),
+        mock.patch("builtins.input", side_effect=KeyboardInterrupt),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        call_command("redsys_test", "--action=confirm", f"--id={pr.pk}")
+    assert not list(tmp_path.iterdir())
+
+
+def test_redsys_success_pays_the_request(make_request) -> None:
+    request = make_request(total="19.99")
+    call_command("redsys_test", "--action=success", f"--id={request.pk}")
+    request.refresh_from_db()
+    assert request.is_paid()
+
+
+@pytest.mark.parametrize("real", ["settings", "request"])
+def test_redsys_success_is_refused_on_a_real_setup(make_request, payments, real: str) -> None:
+    request = make_request()
+    if real == "settings":
+        payments["meta"]["real"] = True
+    else:
+        PaymentRequest.objects.filter(pk=request.pk).update(real=True)
+    with pytest.raises(CommandError, match="only runs in the test environment"):
+        call_command("redsys_test", "--action=success", f"--id={request.pk}")
+    assert not request.is_paid()
